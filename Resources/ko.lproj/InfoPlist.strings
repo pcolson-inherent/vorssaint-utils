@@ -2,7 +2,7 @@
 "NSAppleEventsUsageDescription" = "Vorssaint는 파일 이동, 항목을 휴지통으로 보내기, 요청한 명령 열기 및 미디어 앱의 재생 제어에 자동화를 사용합니다.";
 
 /* macOS Screen & System Audio Recording permission prompt. */
-"NSAudioCaptureUsageDescription" = "Vorssaint는 믹서, 음악 막대 및 직접 시작한 화면 녹화나 회의 녹음에 앱 오디오를 사용합니다. 캡처한 오디오는 Mac에 보관됩니다.";
+"NSAudioCaptureUsageDescription" = "Vorssaint는 믹서, 음악 막대 및 직접 시작한 화면 녹화나 회의 녹음에 앱 오디오를 사용합니다. 캡처한 오디오는 Mac 밖으로 나가지 않습니다.";
 
 /* macOS Bluetooth permission prompt. */
 "NSBluetoothAlwaysUsageDescription" = "Vorssaint는 연결된 주변 기기의 배터리 잔량을 읽는 데만 Bluetooth를 사용합니다. 어떤 데이터도 Mac 밖으로 전송되지 않습니다.";

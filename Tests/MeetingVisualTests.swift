@@ -19,7 +19,8 @@ enum MeetingVisualTests {
                 && !text.noMeetingWindows.isEmpty && !text.automatic.isEmpty
                 && text.explanation.contains(text.automatic)
                 && ![text.purple, text.blue, text.green].contains(text.automatic)
-                && TestFormat.parse(text.suggestionFormat)?.conversions == ["@"],
+                && TestFormat.parse(text.suggestionFormat)?.conversions == ["@"]
+                && TestFormat.parse(text.applyAllFormat)?.conversions == ["ld"],
                 "visual consent, limitations and confirmation controls are localized for \(language)")
         }
         for size in [CGSize(width: 3840, height: 2160), CGSize(width: 900, height: 2000),
@@ -165,6 +166,13 @@ enum MeetingVisualTests {
             "automatic mode rejects competing highlighted tiles")
         suite.expect(try MeetingVisualEvidence.names(in: competing, color: .purple).isEmpty,
             "multiple highlighted tiles cannot become a single-speaker observation")
+        suite.expect(try MeetingVisualEvidence.analyze(competing, color: .purple).tiles == 2
+            && MeetingVisualEvidence.analyze(purple, color: .automatic) == (1, ["Alice Martin"])
+            && MeetingVisualEvidence.analyze(filled, color: .automatic).tiles == 0,
+            "observations record how many highlighted tiles were seen, to tell no border from unreadable names")
+        // The measured Microsoft Teams (new client) speaking border, RGB 110/118/209.
+        suite.expect(MeetingVisualEvidence.BorderColor.purple.matches(red: 110, green: 118, blue: 209),
+            "Teams' speaking border is recognized as purple")
 
         let border = CGRect(x: 0.1, y: 0.1, width: 0.4, height: 0.6)
         let bounds = CGRect(x: 0.12, y: 0.12, width: 0.2, height: 0.04)
@@ -222,6 +230,58 @@ enum MeetingVisualTests {
             source: .microphone, start: 0.25, end: 2.75, speaker: "", text: "Bonjour.")
         suite.expect(MeetingVisualEvidence.suggestion(for: microphone, observations: observations) == nil,
             "screen evidence cannot label the microphone as a remote participant")
+
+        // Whisper often splits one remote turn into sub-second fragments.
+        let fragments: [MeetingDocument.Segment] = [(10.0, 10.6), (10.6, 11.2), (11.3, 12.1), (12.2, 12.8)].map {
+            .init(source: .system, start: $0.0, end: $0.1, speaker: "", text: "…")
+        }
+        let mic = MeetingDocument.Segment(source: .microphone, start: 10.5, end: 11.5, speaker: "", text: "Hm.")
+        let turnEvidence = [10.2, 11.0, 11.9, 12.6].map {
+            MeetingVisualEvidence.Observation(time: $0, names: ["Léo LE COUTEUR"])
+        }
+        suite.expect(fragments.allSatisfy { MeetingVisualEvidence.suggestion(for: $0, observations: turnEvidence) == nil },
+            "fragments are individually too short to carry evidence")
+        let grouped = MeetingVisualEvidence.suggestions(for: fragments + [mic], observations: turnEvidence)
+        suite.expect(grouped.count == 4 && Set(grouped.values) == ["Léo LE COUTEUR"] && grouped[mic.id] == nil,
+            "adjacent remote fragments inherit the evidence of their whole turn, never the microphone")
+        var changing = turnEvidence
+        changing[2] = .init(time: 11.9, names: ["Ahmed MOUNANI"])
+        suite.expect(MeetingVisualEvidence.suggestions(for: fragments, observations: changing).isEmpty,
+            "a speaker change inside a turn yields no suggestion for any fragment")
+        suite.expect(MeetingVisualEvidence.suggestions(for: fragments,
+                observations: turnEvidence.filter { $0.time != 11.0 && $0.time != 11.9 }).isEmpty,
+            "a gap in observations inside a turn yields no suggestion")
+        var named = fragments
+        named[1].speaker = "Bob"
+        let split = MeetingVisualEvidence.suggestions(for: named, observations: turnEvidence)
+        suite.expect(split[named[1].id] == nil && split[named[0].id] == nil,
+            "a named phrase splits the turn instead of being reattributed")
+        var meeting = MeetingDocument(id: UUID(), title: "Teams", startedAt: Date(), locale: "fr-FR")
+        meeting.segments = fragments + [mic]
+        meeting.visualObservations = turnEvidence
+        suite.expect(meeting.applyVisualSuggestions() == 4
+            && meeting.segments.filter { $0.speaker == "Léo LE COUTEUR" }.count == 4
+            && meeting.segments.last?.speaker == "" && meeting.visualSuggestions.isEmpty,
+            "applying all suggestions names every suggested phrase once, leaving others untouched")
+
+        let finished = DispatchSemaphore(value: 0)
+        nonisolated(unsafe) var timedOut = false
+        nonisolated(unsafe) var value = 0
+        Task.detached {
+            do {
+                _ = try await MeetingWindowCapture.withTimeout(0.2) {
+                    // A capture call that ignores cancellation and never finishes in time.
+                    await withCheckedContinuation { (c: CheckedContinuation<Void, Never>) in
+                        DispatchQueue.global().asyncAfter(deadline: .now() + 2) { c.resume() }
+                    }
+                    return 1
+                }
+            } catch MeetingError.visualTimeout { timedOut = true } catch {}
+            value = (try? await MeetingWindowCapture.withTimeout(2) { 7 }) ?? 0
+            finished.signal()
+        }
+        suite.expect(finished.wait(timeout: .now() + 1.5) == .success && timedOut && value == 7,
+            "a stuck capture times out promptly instead of stalling visual capture, and fast work passes through")
     }
 
     private static func persistence(_ suite: TestSuite, root: URL) throws {

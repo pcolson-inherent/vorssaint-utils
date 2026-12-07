@@ -94,12 +94,25 @@ struct MeetingDocument: Codable, Identifiable {
         }.joined(separator: "\n")
     }
 
+    var visualSuggestions: [UUID: String] {
+        MeetingVisualEvidence.suggestions(for: segments, observations: visualObservations ?? [])
+    }
+
     mutating func confirmVisualSpeaker(segmentID: UUID) throws {
         guard let index = segments.firstIndex(where: { $0.id == segmentID }),
-              let name = MeetingVisualEvidence.suggestion(
-                for: segments[index], observations: visualObservations ?? [])
+              let name = visualSuggestions[segmentID]
         else { throw MeetingError.visualSuggestionUnavailable }
         segments[index].speaker = name
+    }
+
+    /// Confirms every current suggestion at once; returns how many were applied.
+    @discardableResult
+    mutating func applyVisualSuggestions() -> Int {
+        let suggestions = visualSuggestions
+        for index in segments.indices {
+            if let name = suggestions[segments[index].id] { segments[index].speaker = name }
+        }
+        return suggestions.count
     }
 
     static func timestamp(_ seconds: TimeInterval) -> String {
@@ -184,7 +197,7 @@ enum MeetingError: Error {
     case unsupported, microphone, systemAudio, audioFormat, audioOverrun, noAudio
     case speechPermission, offlineUnavailable, speechTimeout, emptyTranscript
     case modelRequired, contextTooLarge, invalidResponse, remoteModel
-    case visualPermission, visualCapture, visualSuggestionUnavailable
+    case visualPermission, visualCapture, visualSuggestionUnavailable, visualTimeout
     case speechModelUnavailable, modelIntegrity, speechModelBusy, modelLocked, whisperUnavailable
     case appleIntelligenceUnavailable, appleIntelligenceRefused
     case whisperFailed(String)

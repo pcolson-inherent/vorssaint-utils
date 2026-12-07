@@ -3,12 +3,12 @@
 An opt-in native module for macOS 14.4 and later. Install **Meeting notes** in
 Settings → Features, then open it from Utilities, Quick Tools settings, or Command
 Bar. Nothing records automatically. Inform every participant and obtain whatever
-consent your context requires. **Participants informed — start** explicitly
+consent your context requires. **Participants informed: start** explicitly
 confirms that before recording, without a separate checkbox.
 
 ## Two-action workflow
 
-Click **Participants informed — start**, then **Stop and transcribe** when the
+Click **Participants informed: start**, then **Stop and transcribe** when the
 meeting ends. The second action finalizes both audio tracks and saves the meeting
 before automatically starting local transcription. A recording indicator and an
 elapsed timer show that capture is active; preparation, saving and transcription
@@ -210,9 +210,14 @@ Untitled browser windows remain available through **Show all windows**, without
 guessing that they contain a meeting.
 
 Only the selected window is captured, at most once a second depending on OCR speed,
-at a maximum of 1,280 pixels per side. Window identity includes the owning process;
-closing, hiding or minimizing it stops visual suggestions with an explanation,
-without stopping the audio recording. A browser tab must stay on the meeting:
+at a maximum of 1,280 pixels per side. Window identity includes the owning process.
+Each capture and reading is limited to 3 seconds: a failed, slow or stuck frame is
+skipped and capture retries the next second, so one bad frame never ends visual
+suggestions for the rest of the meeting. If the window is closed, hidden or minimized,
+captures keep failing; after five consecutive failures the meeting records an
+explanation, and capture resumes if the window comes back. Audio recording is never
+affected. Each saved observation records how many highlighted tiles were seen, which
+distinguishes "no speaking border" from "border found but name unreadable". A browser tab must stay on the meeting:
 the permission selects a window, not a particular tab. Keep participant names and
 active-speaker borders visible. Switching the meeting gallery or changing the
 border color/theme can prevent detection.
@@ -226,13 +231,19 @@ Multiple highlighted tiles, unreadable names, competing text, isolated frames,
 capture delays or missing observations produce no suggestion. Acquisition uses
 the same host clock as audio; OCR processing time is not treated as speech time.
 After transcription, repeated consistent observations spanning a remote phrase
-can display **Possible speaker**. Confirm it for that phrase or dismiss it.
+can display **Possible speaker**. Confirm it for that phrase or dismiss it, or press
+**Apply all speaker suggestions** to confirm every current suggestion at once.
+Transcription often splits one remote turn into sub-second fragments that are too
+short to carry evidence alone. Adjacent unnamed remote phrases (gaps up to one
+second) are then judged together as one turn, under the same rules: if the name
+changes anywhere in the turn, or observations have a gap, no fragment gets a
+suggestion. A named or dismissed phrase splits the turn.
 Existing names and microphone segments are never overwritten.
 
 **This is a fallible visual heuristic, not voice diarization or verified speaker
 identity.** It does not recognize faces, learn voiceprints, propagate a name to
-unobserved speech or reconstruct overlapping voices. Short turns and phrases
-containing speaker changes often stay unattributed. Even a stable border can
+unobserved speech or reconstruct overlapping voices. Very short isolated turns and
+turns containing speaker changes stay unattributed. Even a stable border can
 represent a pinned tile or lag behind the audio: confirmation remains required.
 Unconfirmed suggestions never enter exported transcripts or Ollama prompts.
 

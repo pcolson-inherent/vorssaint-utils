@@ -23,10 +23,14 @@ enum MeetingVisualEvidence {
         let time: TimeInterval
         let names: [String]
         var uncertainty: TimeInterval = 0
+        /// Highlighted tiles found in the frame (diagnostics): 0 means no
+        /// speaking border was visible, 1 with no name means it was unreadable.
+        var tiles: Int?
 
         var isValid: Bool {
             time.isFinite && time >= 0 && uncertainty.isFinite && uncertainty >= 0
                 && names.count <= 32 && names.allSatisfy { !$0.isEmpty && $0.count <= 80 }
+                && (tiles ?? 0) >= 0 && (tiles ?? 0) <= 32
         }
     }
 
@@ -55,9 +59,46 @@ enum MeetingVisualEvidence {
         return name
     }
 
+    /// Visual evidence for every remote segment, computed once per meeting.
+    /// A phrase too short to carry its own evidence inherits it from its
+    /// turn: adjacent unnamed remote phrases (gaps up to one second) judged
+    /// together under the same strict rules, so any speaker change inside
+    /// the turn, or a gap in observations, yields no suggestion at all.
+    static func suggestions(for segments: [MeetingDocument.Segment],
+                            observations: [Observation]) -> [UUID: String] {
+        guard !observations.isEmpty else { return [:] }
+        var result: [UUID: String] = [:]
+        let remote = segments.filter { $0.source == .system }.sorted { $0.start < $1.start }
+        var turns: [[MeetingDocument.Segment]] = []
+        for segment in remote {
+            let open = segment.speaker.isEmpty && segment.visualSuggestionDismissed != true
+            if open, let last = turns.last?.last, segment.start - last.end <= 1 {
+                turns[turns.count - 1].append(segment)
+            } else {
+                turns.append(open ? [segment] : [])
+            }
+        }
+        for turn in turns where !turn.isEmpty {
+            for segment in turn {
+                if let name = suggestion(for: segment, observations: observations) { result[segment.id] = name }
+            }
+            guard turn.count > 1, let first = turn.first,
+                  let end = turn.map(\.end).max() else { continue }
+            let whole = MeetingDocument.Segment(source: .system, start: first.start, end: end,
+                                                speaker: "", text: "")
+            guard let name = suggestion(for: whole, observations: observations) else { continue }
+            for segment in turn where result[segment.id] == nil { result[segment.id] = name }
+        }
+        return result
+    }
+
     static func names(in image: CGImage, color: BorderColor) throws -> [String] {
+        try analyze(image, color: color).names
+    }
+
+    static func analyze(_ image: CGImage, color: BorderColor) throws -> (tiles: Int, names: [String]) {
         let borders = try highlightedTiles(in: image, color: color)
-        guard borders.count == 1, let border = borders.first else { return [] }
+        guard borders.count == 1, let border = borders.first else { return (borders.count, []) }
         let request = VNRecognizeTextRequest()
         request.regionOfInterest = CGRect(x: border.minX, y: border.minY,
             width: border.width, height: border.height * 0.3)
@@ -75,7 +116,7 @@ enum MeetingVisualEvidence {
             return Reading(name: candidate.string, bounds: imageBounds,
                            confidence: candidate.confidence)
         }
-        return names(readings: readings, borders: borders)
+        return (1, names(readings: readings, borders: borders))
     }
 
     static func names(readings: [Reading], borders: [CGRect]) -> [String] {

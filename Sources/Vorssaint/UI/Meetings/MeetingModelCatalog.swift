@@ -11,7 +11,6 @@ struct MeetingModelCatalog: View {
     @ObservedObject private var l10n = L10n.shared
     @Environment(\.dismiss) private var dismiss
     @State private var deleting: MeetingSpeechModel?
-    @State private var showDetails = false
     @State private var requestedEngine = false
     private var text: MeetingModelStrings { FeatureStrings.meetingModels(l10n.language) }
     private var ratings: MeetingModelRatingStrings { FeatureStrings.meetingModelRatings(l10n.language) }
@@ -55,14 +54,7 @@ struct MeetingModelCatalog: View {
                         }
                     }
                     if let status = brew.operationStatus, status.package?.id == runtime.id {
-                        HomebrewOperationStatusView(status: status, log: brew.log,
-                            terminalFallbackCommand: brew.terminalFallbackCommand, compact: true,
-                            showDetails: $showDetails,
-                            onCancel: {
-                                if brew.operation?.package?.id == runtime.id { brew.cancelOperation() }
-                            },
-                            onClear: { brew.clearLog() },
-                            onOpenTerminal: { brew.openTerminalFallback() })
+                        HomebrewOperationOutputView(homebrew: brew, output: .status(status), compact: true)
                     }
                     if let error = brew.errorMessage,
                        requestedEngine || brew.operationStatus?.package?.id == runtime.id {

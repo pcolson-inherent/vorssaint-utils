@@ -514,48 +514,65 @@ final class MeetingService: NSObject, ObservableObject {
         visualStatus = text.busy
         visualTask = Task { [weak self] in
             var unsaved = 0
-            do {
-                while !Task.isCancelled {
-                    guard let self, self.phase == .recording,
-                          AppFeature.meetingNotes.isAvailable, self.recordingID == documentID else { return }
-                    let frame = try await MeetingWindowCapture.capture(window, start: start)
-                    let observation = try await Task.detached(priority: .utility) {
-                        try autoreleasepool {
-                            MeetingVisualEvidence.Observation(time: frame.time,
-                                names: try MeetingVisualEvidence.names(in: frame.image, color: color),
-                                uncertainty: frame.uncertainty)
+            var failures = 0
+            while !Task.isCancelled {
+                guard let self, self.phase == .recording,
+                      AppFeature.meetingNotes.isAvailable, self.recordingID == documentID else { return }
+                let began = CMClockGetTime(CMClockGetHostTimeClock()).seconds
+                let labels = FeatureStrings.meetingVisuals(L10n.shared.language)
+                do {
+                    // One bounded attempt per second. A failed, slow or stuck frame is
+                    // skipped, never fatal: the gap it leaves already prevents a
+                    // suggestion across it, and the next frame retries.
+                    let observation = try await MeetingWindowCapture.withTimeout(3) {
+                        let frame = try await MeetingWindowCapture.capture(window, start: start)
+                        return try autoreleasepool {
+                            let result = try MeetingVisualEvidence.analyze(frame.image, color: color)
+                            return MeetingVisualEvidence.Observation(time: frame.time, names: result.names,
+                                uncertainty: frame.uncertainty, tiles: result.tiles)
                         }
-                    }.value
+                    }
                     try Task.checkCancellation()
                     guard self.phase == .recording, self.recordingID == documentID,
-                          AppFeature.meetingNotes.isAvailable,
                           let index = self.documents.firstIndex(where: { $0.id == documentID })
                     else { return }
+                    failures = 0
                     self.documents[index].visualObservations?.append(observation)
-                    let elapsed = CMClockGetTime(CMClockGetHostTimeClock()).seconds - start - frame.time
-                    let labels = FeatureStrings.meetingVisuals(L10n.shared.language)
-                    if observation.uncertainty <= 0.4, elapsed <= 2, let name = observation.names.first {
+                    let lag = CMClockGetTime(CMClockGetHostTimeClock()).seconds - start - observation.time
+                    if observation.uncertainty <= 0.4, lag <= 2, let name = observation.names.first {
                         self.visualStatus = String(format: labels.suggestionFormat, name)
                     } else { self.visualStatus = labels.waiting }
                     unsaved += 1
                     if unsaved >= 20 {
-                        try self.store.save(self.documents[index])
+                        try? self.store.save(self.documents[index])
                         unsaved = 0
                     }
-                    let pause = max(0.05, 1 - elapsed)
-                    try await Task.sleep(nanoseconds: UInt64(pause * 1_000_000_000))
+                } catch {
+                    if Task.isCancelled || error is CancellationError { return }
+                    guard self.phase == .recording, self.recordingID == documentID,
+                          let index = self.documents.firstIndex(where: { $0.id == documentID })
+                    else { return }
+                    failures += 1
+                    self.visualStatus = labels.unavailable
+                    // Persist one explanation once captures keep failing; keep retrying,
+                    // since a hidden or minimized window often comes back.
+                    if failures == 5, self.documents[index].visualIssue == nil {
+                        self.documents[index].visualIssue = self.describe(error)
+                        try? self.store.save(self.documents[index])
+                    }
                 }
-            } catch {
-                guard !Task.isCancelled, !(error is CancellationError), let self,
-                      self.phase == .recording, self.recordingID == documentID,
-                      let index = self.documents.firstIndex(where: { $0.id == documentID })
-                else { return }
-                self.visualStatus = nil
-                self.documents[index].visualIssue = self.describe(error)
-                do { try self.store.save(self.documents[index]) }
-                catch { self.report(error) }
+                let elapsed = CMClockGetTime(CMClockGetHostTimeClock()).seconds - began
+                try? await Task.sleep(nanoseconds: UInt64(max(0.05, 1 - elapsed) * 1_000_000_000))
             }
         }
+    }
+
+    func applyVisualSuggestions() {
+        guard AppFeature.meetingNotes.isAvailable, phase == .idle,
+              let index = documents.firstIndex(where: { $0.id == selectedID }) else { return }
+        guard documents[index].applyVisualSuggestions() > 0 else { return }
+        do { try store.save(documents[index]) }
+        catch { report(error) }
     }
 
     func deleteSelected() {
@@ -621,7 +638,7 @@ final class MeetingService: NSObject, ObservableObject {
             return FeatureStrings.meetingFlow(L10n.shared.language).noSpeech
         case MeetingError.visualPermission:
             return FeatureStrings.meetingVisuals(L10n.shared.language).permission
-        case MeetingError.visualCapture:
+        case MeetingError.visualCapture, MeetingError.visualTimeout:
             return FeatureStrings.meetingVisuals(L10n.shared.language).unavailable
         case MeetingError.visualSuggestionUnavailable:
             return FeatureStrings.meetingVisuals(L10n.shared.language).waiting

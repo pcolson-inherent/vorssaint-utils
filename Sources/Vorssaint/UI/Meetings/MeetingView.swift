@@ -308,9 +308,16 @@ struct MeetingView: View {
             if let issue = document.visualIssue {
                 Text(issue).font(.caption).foregroundStyle(.orange).textSelection(.enabled)
             }
+            let suggestions = document.visualSuggestions
             TabView(selection: $selectedTab) {
                 ScrollView {
                     LazyVStack(alignment: .leading, spacing: 12) {
+                        if !suggestions.isEmpty {
+                            Button(String(format: visual.applyAllFormat, suggestions.count)) {
+                                service.applyVisualSuggestions()
+                            }
+                            .disabled(service.isBusy)
+                        }
                         if document.segments.isEmpty {
                             Text(service.phase == .stopping ? flow.saving
                                 : service.phase == .transcribing ? flow.transcribing
@@ -321,8 +328,7 @@ struct MeetingView: View {
                         }
                         ForEach(document.segments) { segment in
                             MeetingSegmentRow(segment: segment, text: text, visual: visual,
-                                suggestion: MeetingVisualEvidence.suggestion(
-                                    for: segment, observations: document.visualObservations ?? []))
+                                suggestion: suggestions[segment.id])
                                 .disabled(service.isBusy)
                         }
                     }.frame(maxWidth: .infinity, alignment: .leading).padding(10)

@@ -117,3 +117,61 @@ enum MeetingWindowCapture {
         return configuration
     }
 }
+
+extension MeetingWindowCapture {
+    /// Runs `operation` but gives up after `seconds`. A ScreenCaptureKit or
+    /// Vision call that never returns must not silently end visual capture:
+    /// the caller stops waiting and moves on; the stuck call is cancelled
+    /// and its eventual result discarded.
+    static func withTimeout<T: Sendable>(_ seconds: TimeInterval,
+                                         _ operation: @escaping @Sendable () async throws -> T) async throws -> T {
+        let gate = ResumeGate<T>()
+        let work = Task { try await operation() }
+        return try await withTaskCancellationHandler {
+            try await withCheckedThrowingContinuation { continuation in
+                gate.install(continuation)
+                Task {
+                    do { gate.finish(.success(try await work.value)) }
+                    catch { gate.finish(.failure(error)) }
+                }
+                Task {
+                    try? await Task.sleep(nanoseconds: UInt64(seconds * 1_000_000_000))
+                    if gate.finish(.failure(MeetingError.visualTimeout)) { work.cancel() }
+                }
+            }
+        } onCancel: {
+            work.cancel()
+            gate.finish(.failure(CancellationError()))
+        }
+    }
+
+    /// Resumes a continuation exactly once, whichever result arrives first,
+    /// even if it arrives before the continuation is installed.
+    private final class ResumeGate<T>: @unchecked Sendable {
+        private let lock = NSLock()
+        private var continuation: CheckedContinuation<T, Error>?
+        private var early: Result<T, Error>?
+        private var finished = false
+
+        func install(_ continuation: CheckedContinuation<T, Error>) {
+            lock.lock()
+            let result = early
+            if result == nil { self.continuation = continuation }
+            lock.unlock()
+            if let result { continuation.resume(with: result) }
+        }
+
+        @discardableResult
+        func finish(_ result: Result<T, Error>) -> Bool {
+            lock.lock()
+            guard !finished else { lock.unlock(); return false }
+            finished = true
+            let target = continuation
+            continuation = nil
+            if target == nil { early = result }
+            lock.unlock()
+            target?.resume(with: result)
+            return true
+        }
+    }
+}

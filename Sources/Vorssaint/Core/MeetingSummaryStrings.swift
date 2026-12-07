@@ -23,7 +23,7 @@ extension FeatureStrings {
                 appleNotEligible: "This Mac does not support Apple Intelligence. Use Ollama instead.",
                 appleNotEnabled: "Turn on Apple Intelligence in System Settings to use the built-in model.",
                 appleNotReady: "The Apple Intelligence model is still downloading or preparing. Try again later.",
-                appleLanguage: "The built-in model does not support this meeting's language. Use Ollama instead.",
+                appleLanguage: "The built-in model does not support this meeting’s language. Use Ollama instead.",
                 appleRefused: "The built-in model declined this content. Try Ollama for this meeting.")
         case .fr:
             return .init(tab: "Résumé", generate: "Résumer localement", regenerate: "Régénérer le résumé",

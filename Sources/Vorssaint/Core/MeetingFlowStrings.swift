@@ -13,7 +13,7 @@ extension FeatureStrings {
     static func meetingFlow(_ language: AppLanguage) -> MeetingFlowStrings {
         switch language {
         case .enUS:
-            return .init(start: "Participants informed — start",
+            return .init(start: "Participants informed: start",
                 consentNotice: "Records all other apps’ sound and your microphone. By starting, you confirm that participants have been informed and the required consent obtained.",
                 optionalTitle: "Meeting name (optional)", options: "Recording options", sessionOptions: "This meeting’s model",
                 starting: "Checking microphone permission and preparing recording…", saving: "Finalizing audio…",
@@ -24,7 +24,7 @@ extension FeatureStrings {
                 stopAndTranscribe: "Stop and transcribe",
                 recent: "Recent meetings", audioOnly: "Audio-only recording here. Configure optional visual suggestions in the full meeting window.")
         case .fr:
-            return .init(start: "Participants informés — démarrer",
+            return .init(start: "Participants informés : démarrer",
                 consentNotice: "Enregistre le son de toutes les autres apps et le micro. En démarrant, vous confirmez avoir informé les participants et obtenu le consentement requis.",
                 optionalTitle: "Nom de la réunion (facultatif)", options: "Options d’enregistrement", sessionOptions: "Modèle de cette réunion",
                 starting: "Vérification du micro et préparation de l’enregistrement…", saving: "Finalisation de l’audio…",
@@ -35,7 +35,7 @@ extension FeatureStrings {
                 stopAndTranscribe: "Arrêter et transcrire",
                 recent: "Réunions récentes", audioOnly: "Enregistrement audio seul ici. Réglez les suggestions visuelles facultatives dans la fenêtre complète.")
         case .ptBR:
-            return .init(start: "Participantes informados — iniciar",
+            return .init(start: "Participantes informados: iniciar",
                 consentNotice: "Grava o som de todos os outros apps e seu microfone. Ao iniciar, você confirma que informou os participantes e obteve o consentimento necessário.",
                 optionalTitle: "Nome da reunião (opcional)", options: "Opções de gravação", sessionOptions: "Modelo desta reunião",
                 starting: "Verificando permissão do microfone e preparando gravação…", saving: "Finalizando áudio…",
@@ -46,7 +46,7 @@ extension FeatureStrings {
                 stopAndTranscribe: "Parar e transcrever",
                 recent: "Reuniões recentes", audioOnly: "Aqui, gravação apenas de áudio. Configure sugestões visuais opcionais na janela completa.")
         case .es:
-            return .init(start: "Participantes informados — iniciar",
+            return .init(start: "Participantes informados: iniciar",
                 consentNotice: "Graba el sonido de las demás apps y tu micrófono. Al iniciar, confirmas que has informado a los participantes y obtenido el consentimiento necesario.",
                 optionalTitle: "Nombre de reunión (opcional)", options: "Opciones de grabación", sessionOptions: "Modelo de esta reunión",
                 starting: "Comprobando permiso del micrófono y preparando grabación…", saving: "Finalizando audio…",
@@ -57,7 +57,7 @@ extension FeatureStrings {
                 stopAndTranscribe: "Detener y transcribir",
                 recent: "Reuniones recientes", audioOnly: "Aquí se graba solo audio. Configura las sugerencias visuales opcionales en la ventana completa.")
         case .de:
-            return .init(start: "Teilnehmer informiert — starten",
+            return .init(start: "Teilnehmer informiert: starten",
                 consentNotice: "Nimmt den Ton aller anderen Apps und Ihr Mikrofon auf. Mit dem Start bestätigen Sie, dass die Teilnehmer informiert wurden und die erforderliche Zustimmung vorliegt.",
                 optionalTitle: "Besprechungsname (optional)", options: "Aufnahmeoptionen", sessionOptions: "Modell dieser Besprechung",
                 starting: "Mikrofonberechtigung prüfen und Aufnahme vorbereiten…", saving: "Audio abschließen…",
@@ -68,7 +68,7 @@ extension FeatureStrings {
                 stopAndTranscribe: "Stoppen und transkribieren",
                 recent: "Letzte Besprechungen", audioOnly: "Hier wird nur Audio aufgenommen. Optionale visuelle Vorschläge im vollständigen Fenster einstellen.")
         case .it:
-            return .init(start: "Partecipanti informati — avvia",
+            return .init(start: "Partecipanti informati: avvia",
                 consentNotice: "Registra l’audio delle altre app e il microfono. Avviando confermi di aver informato i partecipanti e ottenuto il consenso necessario.",
                 optionalTitle: "Nome riunione (facoltativo)", options: "Opzioni di registrazione", sessionOptions: "Modello della riunione",
                 starting: "Verifica del permesso microfono e preparazione…", saving: "Finalizzazione audio…",
@@ -79,7 +79,7 @@ extension FeatureStrings {
                 stopAndTranscribe: "Ferma e trascrivi",
                 recent: "Riunioni recenti", audioOnly: "Qui si registra solo l’audio. Configura i suggerimenti visivi facoltativi nella finestra completa.")
         case .tr:
-            return .init(start: "Katılımcılar bilgilendirildi — başlat",
+            return .init(start: "Katılımcılar bilgilendirildi: başlat",
                 consentNotice: "Diğer tüm uygulamaların sesini ve mikrofonunuzu kaydeder. Başlatarak katılımcıları bilgilendirdiğinizi ve gerekli onayı aldığınızı doğrularsınız.",
                 optionalTitle: "Toplantı adı (isteğe bağlı)", options: "Kayıt seçenekleri", sessionOptions: "Bu toplantının modeli",
                 starting: "Mikrofon izni kontrol ediliyor ve kayıt hazırlanıyor…", saving: "Ses tamamlanıyor…",
@@ -90,7 +90,7 @@ extension FeatureStrings {
                 stopAndTranscribe: "Durdur ve yazıya dök",
                 recent: "Son toplantılar", audioOnly: "Burada yalnız ses kaydedilir. İsteğe bağlı görsel önerileri tam toplantı penceresinde ayarlayın.")
         case .ru:
-            return .init(start: "Участники уведомлены — начать",
+            return .init(start: "Участники уведомлены: начать",
                 consentNotice: "Записываются звук всех других приложений и микрофон. Начиная запись, вы подтверждаете уведомление участников и получение необходимого согласия.",
                 optionalTitle: "Название встречи (необязательно)", options: "Параметры записи", sessionOptions: "Модель этой встречи",
                 starting: "Проверка доступа к микрофону и подготовка записи…", saving: "Завершение аудио…",
@@ -101,7 +101,7 @@ extension FeatureStrings {
                 stopAndTranscribe: "Остановить и транскрибировать",
                 recent: "Последние встречи", audioOnly: "Здесь записывается только звук. Необязательные визуальные подсказки настраиваются в полном окне.")
         case .uk:
-            return .init(start: "Учасники повідомлені — почати",
+            return .init(start: "Учасники повідомлені: почати",
                 consentNotice: "Записуються звук усіх інших програм і мікрофон. Починаючи запис, ви підтверджуєте повідомлення учасників і отримання необхідної згоди.",
                 optionalTitle: "Назва зустрічі (необов’язково)", options: "Параметри запису", sessionOptions: "Модель цієї зустрічі",
                 starting: "Перевірка дозволу мікрофона та підготовка запису…", saving: "Завершення аудіо…",
@@ -112,7 +112,7 @@ extension FeatureStrings {
                 stopAndTranscribe: "Зупинити й транскрибувати",
                 recent: "Останні зустрічі", audioOnly: "Тут записується лише звук. Необов’язкові візуальні підказки налаштовуються в повному вікні.")
         case .sk:
-            return .init(start: "Účastníci informovaní — spustiť",
+            return .init(start: "Účastníci informovaní: spustiť",
                 consentNotice: "Nahráva zvuk všetkých ostatných aplikácií a mikrofón. Spustením potvrdzujete informovanie účastníkov a získanie potrebného súhlasu.",
                 optionalTitle: "Názov schôdze (voliteľné)", options: "Možnosti nahrávania", sessionOptions: "Model tejto schôdze",
                 starting: "Kontrola oprávnenia mikrofónu a príprava nahrávania…", saving: "Dokončovanie zvuku…",
@@ -123,7 +123,7 @@ extension FeatureStrings {
                 stopAndTranscribe: "Zastaviť a prepísať",
                 recent: "Nedávne schôdze", audioOnly: "Tu sa nahráva iba zvuk. Voliteľné vizuálne návrhy nastavte v úplnom okne schôdze.")
         case .ja:
-            return .init(start: "参加者に通知済み — 開始",
+            return .init(start: "参加者に通知済み：開始",
                 consentNotice: "他のすべてのアプリの音声とマイクを録音します。開始すると、参加者に通知し必要な同意を得たことを確認します。",
                 optionalTitle: "会議名（任意）", options: "録音オプション", sessionOptions: "この会議のモデル",
                 starting: "マイクの許可を確認し録音を準備中…", saving: "音声を保存中…",
@@ -134,7 +134,7 @@ extension FeatureStrings {
                 stopAndTranscribe: "停止して文字起こし",
                 recent: "最近の会議", audioOnly: "ここでは音声のみ録音します。任意の視覚的な提案は会議の全体ウインドウで設定してください。")
         case .ko:
-            return .init(start: "참가자에게 알림 — 시작",
+            return .init(start: "참가자에게 알림: 시작",
                 consentNotice: "다른 모든 앱의 소리와 마이크를 녹음합니다. 시작하면 참가자에게 알리고 필요한 동의를 받았음을 확인합니다.",
                 optionalTitle: "회의 이름(선택 사항)", options: "녹음 옵션", sessionOptions: "이 회의의 모델",
                 starting: "마이크 권한 확인 및 녹음 준비 중…", saving: "오디오 저장 중…",
@@ -145,7 +145,7 @@ extension FeatureStrings {
                 stopAndTranscribe: "중지 및 전사",
                 recent: "최근 회의", audioOnly: "여기서는 오디오만 녹음합니다. 선택적인 시각적 제안은 전체 회의 창에서 설정하세요.")
         case .zhHans:
-            return .init(start: "已告知参与者 — 开始",
+            return .init(start: "已告知参与者：开始",
                 consentNotice: "录制其他所有应用的声音和麦克风。开始即确认已告知参与者并取得必要同意。",
                 optionalTitle: "会议名称（可选）", options: "录音选项", sessionOptions: "此会议的模型",
                 starting: "正在检查麦克风权限并准备录音…", saving: "正在完成音频保存…",
@@ -156,7 +156,7 @@ extension FeatureStrings {
                 stopAndTranscribe: "停止并转录",
                 recent: "最近的会议", audioOnly: "此处仅录制音频。请在完整会议窗口中配置可选的视觉建议。")
         case .zhTW:
-            return .init(start: "已告知參與者 — 開始",
+            return .init(start: "已告知參與者：開始",
                 consentNotice: "錄製其他所有 App 的聲音和麥克風。開始即確認已告知參與者並取得必要同意。",
                 optionalTitle: "會議名稱（選填）", options: "錄音選項", sessionOptions: "此會議的模型",
                 starting: "正在檢查麥克風權限並準備錄音…", saving: "正在完成音訊儲存…",
@@ -167,7 +167,7 @@ extension FeatureStrings {
                 stopAndTranscribe: "停止並轉錄",
                 recent: "最近的會議", audioOnly: "此處僅錄製音訊。請在完整會議視窗中設定選用的視覺建議。")
         case .zhHK:
-            return .init(start: "已告知參與者 — 開始",
+            return .init(start: "已告知參與者：開始",
                 consentNotice: "錄製其他所有 App 的聲音和咪高峰。開始即確認已告知參與者並取得必要同意。",
                 optionalTitle: "會議名稱（選填）", options: "錄音選項", sessionOptions: "此會議的模型",
                 starting: "正在檢查咪高峰權限並準備錄音…", saving: "正在完成音訊儲存…",

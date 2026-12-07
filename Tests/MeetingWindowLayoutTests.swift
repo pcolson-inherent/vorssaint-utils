@@ -65,6 +65,8 @@ enum MeetingWindowLayoutTests {
         func summarize(engine: MeetingSummaryEngine, model: String) { summaries.append(model) }
         func setSpeaker(_ speaker: String, segmentID: UUID) {}
         func confirmVisualSpeaker(segmentID: UUID) {}
+        var appliedSuggestions = 0
+        func applyVisualSuggestions() { appliedSuggestions += 1 }
         func dismissVisualSpeaker(segmentID: UUID) {}
     }
 

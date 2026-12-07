@@ -7,6 +7,7 @@ struct MeetingVisualStrings {
     let enable, explanation, window, refresh, border, purple, blue, green, automatic: String
     let waiting, suggestionFormat, confirm, unavailable, permission: String
     let showAllWindows, windowFilterHint, noMeetingWindows: String
+    let applyAllFormat: String
 }
 
 extension FeatureStrings {
@@ -24,7 +25,8 @@ extension FeatureStrings {
                 permission: "Allow Screen Recording in macOS to list window titles or use visual suggestions, then refresh windows. If macOS asks, quit and reopen the app. Recording without selecting a window does not need it.",
                 showAllWindows: "Show all windows",
                 windowFilterHint: "Prefiltered for meeting apps and recognizable browser titles. This only filters the list, not recorded audio.",
-                noMeetingWindows: "No likely meeting window found. Show all windows or refresh after opening the meeting.")
+                noMeetingWindows: "No likely meeting window found. Show all windows or refresh after opening the meeting.",
+                applyAllFormat: "Apply all %ld speaker suggestions")
         case .fr:
             return MeetingVisualStrings(
                 enable: "Suggérer les interlocuteurs depuis une fenêtre de réunion (bêta)",
@@ -37,7 +39,8 @@ extension FeatureStrings {
                 permission: "Autorisez Enregistrement de l’écran dans macOS pour lister les titres des fenêtres ou utiliser les suggestions visuelles, puis actualisez. Si macOS le demande, quittez et rouvrez l’app. Enregistrer sans sélectionner de fenêtre n’en a pas besoin.",
                 showAllWindows: "Afficher toutes les fenêtres",
                 windowFilterHint: "Liste préfiltrée par application de réunion et titre reconnaissable dans le navigateur. Ce filtre ne limite pas l’audio enregistré.",
-                noMeetingWindows: "Aucune fenêtre de réunion probable trouvée. Affichez toutes les fenêtres ou actualisez après avoir ouvert la réunion.")
+                noMeetingWindows: "Aucune fenêtre de réunion probable trouvée. Affichez toutes les fenêtres ou actualisez après avoir ouvert la réunion.",
+                applyAllFormat: "Appliquer les %ld suggestions d’interlocuteur")
         case .ptBR:
             return MeetingVisualStrings(
                 enable: "Sugerir interlocutores pela janela da reunião (beta)",
@@ -50,7 +53,8 @@ extension FeatureStrings {
                 permission: "Permita Gravação de Tela no macOS para listar títulos de janelas ou usar sugestões visuais e atualize as janelas. Se o macOS solicitar, encerre e reabra o app. Gravar sem selecionar uma janela não exige essa permissão.",
                 showAllWindows: "Mostrar todas as janelas",
                 windowFilterHint: "Lista filtrada por apps de reunião e títulos reconhecíveis no navegador. Isso não limita o áudio gravado.",
-                noMeetingWindows: "Nenhuma provável janela de reunião encontrada. Mostre todas as janelas ou atualize após abrir a reunião.")
+                noMeetingWindows: "Nenhuma provável janela de reunião encontrada. Mostre todas as janelas ou atualize após abrir a reunião.",
+                applyAllFormat: "Aplicar as %ld sugestões de participante")
         case .es:
             return MeetingVisualStrings(
                 enable: "Sugerir interlocutores desde la ventana de reunión (beta)",
@@ -63,7 +67,8 @@ extension FeatureStrings {
                 permission: "Permite Grabación de pantalla en macOS para listar títulos de ventanas o usar sugerencias visuales y actualiza las ventanas. Si macOS lo solicita, cierra y vuelve a abrir la app. Grabar sin seleccionar una ventana no requiere ese permiso.",
                 showAllWindows: "Mostrar todas las ventanas",
                 windowFilterHint: "Lista filtrada por aplicaciones de reunión y títulos reconocibles del navegador. No limita el audio grabado.",
-                noMeetingWindows: "No se encontró una ventana de reunión probable. Muestra todas las ventanas o actualiza después de abrir la reunión.")
+                noMeetingWindows: "No se encontró una ventana de reunión probable. Muestra todas las ventanas o actualiza después de abrir la reunión.",
+                applyAllFormat: "Aplicar las %ld sugerencias de interlocutor")
         case .de:
             return MeetingVisualStrings(
                 enable: "Sprecher aus dem Besprechungsfenster vorschlagen (Beta)",
@@ -76,7 +81,8 @@ extension FeatureStrings {
                 permission: "Erlauben Sie Bildschirmaufnahme in macOS, um Fenstertitel aufzulisten oder visuelle Vorschläge zu nutzen, und aktualisieren Sie die Fenster. Falls macOS dazu auffordert, beenden und öffnen Sie die App erneut. Eine Aufnahme ohne Fensterauswahl benötigt dies nicht.",
                 showAllWindows: "Alle Fenster anzeigen",
                 windowFilterHint: "Nach Besprechungs-Apps und erkennbaren Browsertiteln vorgefiltert. Dies filtert nur die Liste, nicht die Audioaufnahme.",
-                noMeetingWindows: "Kein wahrscheinliches Besprechungsfenster gefunden. Zeigen Sie alle Fenster an oder aktualisieren Sie nach dem Öffnen der Besprechung.")
+                noMeetingWindows: "Kein wahrscheinliches Besprechungsfenster gefunden. Zeigen Sie alle Fenster an oder aktualisieren Sie nach dem Öffnen der Besprechung.",
+                applyAllFormat: "Alle %ld Sprechervorschläge übernehmen")
         case .it:
             return MeetingVisualStrings(
                 enable: "Suggerisci interlocutori dalla finestra riunione (beta)",
@@ -89,7 +95,8 @@ extension FeatureStrings {
                 permission: "Consenti Registrazione schermo in macOS per elencare i titoli delle finestre o usare i suggerimenti visivi, poi aggiorna le finestre. Se macOS lo richiede, chiudi e riapri l’app. Registrare senza selezionare una finestra non richiede questo permesso.",
                 showAllWindows: "Mostra tutte le finestre",
                 windowFilterHint: "Elenco filtrato per app di riunione e titoli riconoscibili del browser. Non limita l’audio registrato.",
-                noMeetingWindows: "Nessuna probabile finestra di riunione trovata. Mostra tutte le finestre o aggiorna dopo aver aperto la riunione.")
+                noMeetingWindows: "Nessuna probabile finestra di riunione trovata. Mostra tutte le finestre o aggiorna dopo aver aperto la riunione.",
+                applyAllFormat: "Applica tutti i %ld suggerimenti di interlocutore")
         case .tr:
             return MeetingVisualStrings(
                 enable: "Toplantı penceresinden konuşmacı öner (beta)",
@@ -102,7 +109,8 @@ extension FeatureStrings {
                 permission: "Pencere başlıklarını listelemek veya görsel önerileri kullanmak için macOS Ekran Kaydı iznini verip pencereleri yenileyin. macOS isterse uygulamadan çıkıp yeniden açın. Pencere seçmeden kayıt yapmak bu izni gerektirmez.",
                 showAllWindows: "Tüm pencereleri göster",
                 windowFilterHint: "Toplantı uygulamaları ve tanınabilir tarayıcı başlıkları önceden filtrelenir. Bu yalnızca listeyi filtreler, kaydedilen sesi değil.",
-                noMeetingWindows: "Olası toplantı penceresi bulunamadı. Tüm pencereleri gösterin veya toplantıyı açtıktan sonra yenileyin.")
+                noMeetingWindows: "Olası toplantı penceresi bulunamadı. Tüm pencereleri gösterin veya toplantıyı açtıktan sonra yenileyin.",
+                applyAllFormat: "%ld konuşmacı önerisinin tümünü uygula")
         case .ja:
             return MeetingVisualStrings(
                 enable: "会議ウインドウから話者を提案（ベータ）",
@@ -115,7 +123,8 @@ extension FeatureStrings {
                 permission: "ウインドウのタイトル一覧や視覚的な提案には、macOSの画面収録を許可し、ウインドウを更新してください。macOSに求められた場合はアプリを終了して開き直してください。ウインドウを選択せずに録音する場合は不要です。",
                 showAllWindows: "すべてのウインドウを表示",
                 windowFilterHint: "会議アプリと判別できるブラウザのタイトルで一覧を絞り込みます。録音対象の音声は変わりません。",
-                noMeetingWindows: "会議と思われるウインドウがありません。すべて表示するか、会議を開いてから更新してください。")
+                noMeetingWindows: "会議と思われるウインドウがありません。すべて表示するか、会議を開いてから更新してください。",
+                applyAllFormat: "話者の候補をすべて適用（%ld 件）")
         case .zhHans:
             return MeetingVisualStrings(
                 enable: "从会议窗口建议发言人（测试版）",
@@ -128,7 +137,8 @@ extension FeatureStrings {
                 permission: "请在 macOS 中允许屏幕录制，以列出窗口标题或使用视觉建议，然后刷新窗口。如果 macOS 提示，请退出并重新打开应用。不选择窗口的录音不需要此权限。",
                 showAllWindows: "显示所有窗口",
                 windowFilterHint: "按会议应用和可识别的浏览器标题筛选列表。此筛选不限制录制的音频。",
-                noMeetingWindows: "未找到可能的会议窗口。请显示所有窗口，或打开会议后刷新。")
+                noMeetingWindows: "未找到可能的会议窗口。请显示所有窗口，或打开会议后刷新。",
+                applyAllFormat: "应用全部 %ld 条发言人建议")
         case .zhTW:
             return MeetingVisualStrings(
                 enable: "從會議視窗建議發言者（測試版）",
@@ -141,7 +151,8 @@ extension FeatureStrings {
                 permission: "請在 macOS 允許螢幕錄製，以列出視窗標題或使用視覺建議，然後重新整理視窗。如果 macOS 提示，請結束並重新開啟應用程式。不選擇視窗的錄音不需要此權限。",
                 showAllWindows: "顯示所有視窗",
                 windowFilterHint: "依會議應用程式及可辨識的瀏覽器標題篩選清單。此篩選不限制錄製的音訊。",
-                noMeetingWindows: "找不到可能的會議視窗。請顯示所有視窗，或開啟會議後重新整理。")
+                noMeetingWindows: "找不到可能的會議視窗。請顯示所有視窗，或開啟會議後重新整理。",
+                applyAllFormat: "套用全部 %ld 項發言者建議")
         case .zhHK:
             return MeetingVisualStrings(
                 enable: "從會議視窗建議發言者（測試版）",
@@ -154,7 +165,8 @@ extension FeatureStrings {
                 permission: "請在 macOS 允許螢幕錄製，以列出視窗標題或使用視覺建議，然後重新整理視窗。如果 macOS 提示，請結束並重新開啟應用程式。不選擇視窗的錄音不需要此權限。",
                 showAllWindows: "顯示所有視窗",
                 windowFilterHint: "依會議應用程式及可辨識的瀏覽器標題篩選清單。此篩選不限制錄製的音訊。",
-                noMeetingWindows: "找不到可能的會議視窗。請顯示所有視窗，或開啟會議後重新整理。")
+                noMeetingWindows: "找不到可能的會議視窗。請顯示所有視窗，或開啟會議後重新整理。",
+                applyAllFormat: "套用全部 %ld 項發言者建議")
         case .ko:
             return MeetingVisualStrings(
                 enable: "회의 창에서 발언자 제안 (베타)",
@@ -167,7 +179,8 @@ extension FeatureStrings {
                 permission: "창 제목을 나열하거나 시각적 제안을 사용하려면 macOS 화면 기록을 허용한 후 창을 새로 고치세요. macOS에서 요청하면 앱을 종료하고 다시 여세요. 창을 선택하지 않고 녹음할 때는 이 권한이 필요하지 않습니다.",
                 showAllWindows: "모든 창 표시",
                 windowFilterHint: "회의 앱과 식별 가능한 브라우저 제목으로 목록을 필터링합니다. 녹음되는 오디오는 제한하지 않습니다.",
-                noMeetingWindows: "회의로 추정되는 창이 없습니다. 모든 창을 표시하거나 회의를 연 후 새로 고치세요.")
+                noMeetingWindows: "회의로 추정되는 창이 없습니다. 모든 창을 표시하거나 회의를 연 후 새로 고치세요.",
+                applyAllFormat: "화자 제안 %ld개 모두 적용")
         case .ru:
             return MeetingVisualStrings(
                 enable: "Предлагать участников по окну встречи (бета)",
@@ -180,7 +193,8 @@ extension FeatureStrings {
                 permission: "Разрешите запись экрана в macOS для списка заголовков окон или визуальных предложений, затем обновите окна. Если macOS попросит, завершите и снова откройте приложение. Запись без выбора окна не требует этого разрешения.",
                 showAllWindows: "Показать все окна",
                 windowFilterHint: "Список отфильтрован по приложениям встреч и узнаваемым заголовкам браузера. Это не ограничивает записываемый звук.",
-                noMeetingWindows: "Вероятное окно встречи не найдено. Покажите все окна или обновите список после открытия встречи.")
+                noMeetingWindows: "Вероятное окно встречи не найдено. Покажите все окна или обновите список после открытия встречи.",
+                applyAllFormat: "Применить все предложения говорящих (%ld)")
         case .uk:
             return MeetingVisualStrings(
                 enable: "Пропонувати учасників із вікна зустрічі (бета)",
@@ -193,7 +207,8 @@ extension FeatureStrings {
                 permission: "Дозвольте запис екрана в macOS для списку заголовків вікон або візуальних пропозицій, потім оновіть вікна. Якщо macOS попросить, завершіть і знову відкрийте застосунок. Запис без вибору вікна не потребує цього дозволу.",
                 showAllWindows: "Показати всі вікна",
                 windowFilterHint: "Список відфільтровано за застосунками зустрічей і впізнаваними заголовками браузера. Це не обмежує записуваний звук.",
-                noMeetingWindows: "Імовірне вікно зустрічі не знайдено. Покажіть усі вікна або оновіть список після відкриття зустрічі.")
+                noMeetingWindows: "Імовірне вікно зустрічі не знайдено. Покажіть усі вікна або оновіть список після відкриття зустрічі.",
+                applyAllFormat: "Застосувати всі пропозиції мовців (%ld)")
         case .sk:
             return MeetingVisualStrings(
                 enable: "Navrhovať účastníkov z okna schôdze (beta)",
@@ -206,7 +221,8 @@ extension FeatureStrings {
                 permission: "Povoľte nahrávanie obrazovky v macOS na zobrazenie názvov okien alebo vizuálne návrhy a obnovte okná. Ak to macOS vyžaduje, ukončite a znova otvorte aplikáciu. Nahrávanie bez výberu okna toto povolenie nepotrebuje.",
                 showAllWindows: "Zobraziť všetky okná",
                 windowFilterHint: "Zoznam je filtrovaný podľa aplikácií na schôdze a rozpoznateľných názvov v prehliadači. Filter neobmedzuje nahrávaný zvuk.",
-                noMeetingWindows: "Nenašlo sa pravdepodobné okno schôdze. Zobrazte všetky okná alebo obnovte zoznam po otvorení schôdze.")
+                noMeetingWindows: "Nenašlo sa pravdepodobné okno schôdze. Zobrazte všetky okná alebo obnovte zoznam po otvorení schôdze.",
+                applyAllFormat: "Použiť všetky návrhy rečníkov (%ld)")
         }
     }
 }
