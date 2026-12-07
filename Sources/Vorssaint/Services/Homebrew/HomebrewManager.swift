@@ -97,6 +97,10 @@ final class HomebrewManager: ObservableObject {
         brewPath = detectBrewPath()
     }
 
+    func refreshAvailability() {
+        brewPath = detectBrewPath()
+    }
+
     /// - Parameter clearingError: pass `false` when refreshing straight after a
     ///   failed operation, so the reason that operation gave is still on screen
     ///   while the fresh state loads.

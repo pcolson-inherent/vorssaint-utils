@@ -557,7 +557,7 @@ private enum UtilityPanelItem: String, PanelOrderItem, Identifiable {
     // are migrated once without disturbing the rest of the user's layout.
     case screenshot, quickLauncher, appUpdates, cleaner, homebrew, media, clipboard, windowLayout,
          uninstaller, cleanURL, cleaning, screenOCR, colorPicker, cameraPreview, scratchpad,
-         commandBar, screenRecorder, portManager
+         commandBar, screenRecorder, portManager, meetingNotes
 
     var id: String { rawValue }
 
@@ -583,6 +583,7 @@ private enum UtilityPanelItem: String, PanelOrderItem, Identifiable {
         case .scratchpad: return .scratchpad
         case .commandBar: return .commandBar
         case .portManager: return .portManager
+        case .meetingNotes: return .meetingNotes
         }
     }
 }
@@ -602,6 +603,7 @@ struct UtilitiesSection: View {
     @State private var showRecentCapturesPanel = false
     @State private var showWindowLayoutPanel = false
     @State private var showPortManagerPanel = false
+    @State private var showMeetingPanel = false
     @AppStorage(DefaultsKey.panelUtilityCleaning) private var showCleaning = true
     @AppStorage(DefaultsKey.panelUtilityURLCleaner) private var showCleanURL = true
     @AppStorage(DefaultsKey.panelUtilityUninstaller) private var showUninstallerAction = true
@@ -620,6 +622,7 @@ struct UtilitiesSection: View {
     @AppStorage(DefaultsKey.panelUtilityCommandBar) private var showCommandBar = true
     @AppStorage(DefaultsKey.panelUtilityScreenRecorder) private var showScreenRecorder = true
     @AppStorage(DefaultsKey.panelUtilityPortManager) private var showPortManager = true
+    @AppStorage(DefaultsKey.panelUtilityMeetingNotes) private var showMeetingNotes = true
     @ObservedObject private var recorder = ScreenRecorderService.shared
     @AppStorage(DefaultsKey.clipboardHistoryEnabled) private var clipboardEnabled = false
     @AppStorage(DefaultsKey.panelUtilityOrder) private var utilityOrderRaw = ""
@@ -678,6 +681,8 @@ struct UtilitiesSection: View {
                     PanelInteractionState.shared.viewKeepsPopoverOpen = false
                     showPortManagerPanel = false
                 }
+            } else if showMeetingPanel && AppFeature.meetingNotes.isAvailable {
+                PanelMeetingView { showMeetingPanel = false }
             } else {
                 PanelRowGroup(items: items(editing: editing), showsDragHandles: editing) { item in
                     PanelReorderableItem(item: item,
@@ -695,6 +700,9 @@ struct UtilitiesSection: View {
         }
         .onChange(of: hostedSettingsPage) { _, page in
             PanelInteractionState.shared.hostedSettingsPage = page
+        }
+        .onChange(of: AppFeature.meetingNotes.isAvailable) { _, available in
+            if !available { showMeetingPanel = false }
         }
         .onDisappear {
             // Another section, or a metric, replacing this one takes the
@@ -719,6 +727,7 @@ struct UtilitiesSection: View {
         if showWindowLayoutPanel { return .windowLayout }
         if showAppUpdatesPanel { return .appUpdates }
         if showPortManagerPanel { return .portManager }
+        if showMeetingPanel { return .quickTools }
         return nil
     }
 
@@ -728,13 +737,13 @@ struct UtilitiesSection: View {
     private var isHostingUtility: Bool {
         showUninstaller || showCleanerPanel || showURLCleaner || showHomebrewPanel
             || showMediaPanel || showClipboardPanel || showRecentCapturesPanel
-            || showWindowLayoutPanel || showAppUpdatesPanel || showPortManagerPanel
+            || showWindowLayoutPanel || showAppUpdatesPanel || showPortManagerPanel || showMeetingPanel
     }
 
-    /// Homebrew browsing behaves like an ordinary popover. Other hosted tools
+    /// Homebrew and meeting controls behave like an ordinary popover. Other tools
     /// intentionally span interaction with apps and windows outside the panel.
     private var hostedUtilityKeepsPopoverOpen: Bool {
-        isHostingUtility && !showHomebrewPanel
+        isHostingUtility && !showHomebrewPanel && !showMeetingPanel
     }
 
     private var cleaningNeedsAccessibility: Bool {
@@ -784,12 +793,21 @@ struct UtilitiesSection: View {
         case .screenshot: return showScreenshot
         case .screenRecorder: return showScreenRecorder
         case .portManager: return showPortManager
+        case .meetingNotes: return showMeetingNotes
         }
     }
 
     @ViewBuilder
     private func itemView(_ item: UtilityPanelItem, editing: Bool) -> some View {
         switch item {
+        case .meetingNotes:
+            UtilityActionButton(title: FeatureStrings.meetings(l10n.language).title,
+                                caption: FeatureStrings.meetings(l10n.language).open,
+                                systemImage: "waveform.badge.mic",
+                                isEditing: editing,
+                                showsDragHandle: true,
+                                visibility: $showMeetingNotes,
+                                action: { showMeetingPanel = true })
         case .homebrew:
             UtilityActionButton(title: l10n.s.homebrewName,
                                 caption: l10n.s.homebrewEnableCaption,
@@ -1105,6 +1123,7 @@ struct UtilitiesSection: View {
         showQuickLauncher = true
         showCommandBar = true
         showPortManager = true
+        showMeetingNotes = true
     }
 
     private func grantAccessibility() {

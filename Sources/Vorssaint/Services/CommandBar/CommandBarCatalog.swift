@@ -477,6 +477,14 @@ enum CommandBarCatalog {
                 shortcut: roleShortcut(.scratchpad),
                 run: { _ in afterBeat { ScratchpadService.shared.show() } }))
         }
+        if AppFeature.meetingNotes.isAvailable {
+            entries.append(CommandBarEntry(
+                id: "action.meetingNotes",
+                title: FeatureStrings.meetings(language).open,
+                subtitle: area(.meetingNotes, under: FeatureStrings.meetings(language).title),
+                icon: .symbol("waveform.badge.mic"),
+                run: { _ in afterBeat { Task { @MainActor in MeetingService.shared.show() } } }))
+        }
         if AppFeature.cameraPreview.isAvailable {
             entries.append(CommandBarEntry(
                 id: "action.cameraPreview",

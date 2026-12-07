@@ -93,9 +93,9 @@ final class UpdateShowcaseMediaLoader: ObservableObject {
         // and the resource timeout are what bound this. A request timeout
         // alone only limits the gap between packets, which a slow trickle
         // never exceeds.
-        let delegate: BoundedUpdateDownloadDelegate
+        let delegate: BoundedDownloadDelegate
         do {
-            delegate = try BoundedUpdateDownloadDelegate(
+            delegate = try BoundedDownloadDelegate(
                 byteLimit: UpdateInstallerSupport.downloadCeilingBytes,
                 progress: { _, _ in },
                 completion: { [weak self] tempURL, response, error in

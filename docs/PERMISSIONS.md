@@ -7,9 +7,10 @@ You can review or change every grant in System Settings, under Privacy and Secur
 | Permission | Optional | Powers |
 |---|---|---|
 | Accessibility | Yes | Scroll direction, Window Layout, the app and window switcher, Dock Preview, Dock click to minimize, middle click, paste as plain text, Finder cut and paste, quit on close, radial menu key actions, optional notch notification mirroring and keyboard feedback |
-| Screen Recording | Yes | Window previews, screenshots, copy text from screen, magnified color picking and screen recordings |
+| Screen Recording | Yes | Window previews, screenshots, copy text from screen, magnified color picking, screen recordings and optional visual meeting-speaker suggestions |
 | System Audio Recording | Yes | Volume mixer, optional live equalizer and system audio capture for recordings |
-| Microphone | Yes | Your voice in a screen recording, only when you turn it on |
+| Microphone | Yes | Your voice in a screen recording or a meeting recording you start |
+| Speech Recognition | Yes | Requested Apple Speech transcription of recorded meetings; not needed by Whisper |
 | Camera | Yes | The camera preview mirror, floating or inside the notch |
 | Calendars | Yes | Upcoming appointments in the notch |
 | Bluetooth | Yes | Accessory battery levels in Monitor, optional accessory alerts in the notch and Bluetooth on sleep |
@@ -50,6 +51,12 @@ You can review or change every grant in System Settings, under Privacy and Secur
 
 **What uses it.** The window switcher and Dock Preview for live thumbnails and titles, screenshots and copy text from screen for the area you select, and the screen recorder for the area, window or display you choose.
 
+Meeting notes requests it only when you enable optional visual speaker
+suggestions. It periodically reads the explicitly selected meeting window
+locally, without saving images. Without this permission, record audio with the
+visual option off and label speakers manually. No meeting-platform API,
+Accessibility permission or tenant administrator access is required.
+
 The color picker also uses this permission for Vorssaint's magnifier and keyboard controls. Arrow keys select a pixel; Return or keypad Enter copies its color and closes the picker. C copies without closing. Without this permission, the native macOS color picker remains available.
 
 **If you say no.** The switcher falls back to app icons. Dock Preview, screenshots, copy text from screen and screen recording stay unavailable. Previews and text recognition remain local. A screenshot or recording is written only when you ask, and leaves your Mac only if you explicitly create a temporary link.
@@ -60,7 +67,7 @@ The color picker also uses this permission for Vorssaint's magnifier and keyboar
 
 **Why it comes up.** macOS gates app audio taps behind the System Audio Recording permission.
 
-**What uses it.** The Volume Mixer, the optional live equalizer in Dynamic Island, and the screen recorder's system audio tap.
+**What uses it.** The Volume Mixer, the optional live equalizer in Dynamic Island, the screen recorder's system audio tap, and opt-in meeting recordings.
 
 **If you say no.** Apps keep using normal system audio. The mixer cannot adjust or route individual apps, and the island uses animated music bars. The recorder can fall back to the screen capture stream's audio when available.
 
@@ -70,11 +77,24 @@ The color picker also uses this permission for Vorssaint's magnifier and keyboar
 
 **Why it comes up.** macOS asks before an app can record your microphone.
 
-**What uses it.** The screen recorder, only when you turn on microphone audio. Your voice is kept on a separate track so you can adjust or remove it in the editor.
+**What uses it.** The screen recorder, only when you turn on microphone audio, and meeting recordings you explicitly start. Your voice is kept on a separate track.
 
-**If you say no.** Screen recording still works without your microphone. System audio remains a separate choice.
+**If you say no.** Screen recording still works without your microphone. Meeting recording does not start. System audio remains a separate choice.
 
 **Optional.** Yes. Microphone audio stays in the recording on your Mac unless you explicitly create a temporary link for the finished video.
+
+## Speech Recognition
+
+The opt-in Meeting notes module requests this permission only when you choose
+**Stop and transcribe** or **Transcribe offline** with **Apple Speech** selected.
+It requires Apple's on-device recognition for the recording's
+language, and forbids cloud fallback. Without permission or a usable local model,
+the audio remains available locally and transcription reports an error. Permission
+does not itself install a speech model. No recording is started by granting it.
+Downloaded **Whisper** models use a separate local engine and do not request
+Speech Recognition. Installing that engine and downloading a model are explicit
+actions in the local transcription catalogue, not consequences of granting a permission.
+See [Meeting notes](meetings.md).
 
 ## Camera
 
