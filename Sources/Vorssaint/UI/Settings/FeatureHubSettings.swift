@@ -2,6 +2,7 @@
 // Copyright (C) 2026 Vorssaint
 
 import AppKit
+import Speech
 import SwiftUI
 
 /// The Features hub. Install or uninstall each feature, grouped in plain
@@ -1003,6 +1004,8 @@ struct PermissionsPortalSections: View {
         case .calendar:
             guard let access = permissions.calendarAccess else { return .unknown }
             return access == .fullAccess ? .granted : .missing
+        case .speechRecognition:
+            return SFSpeechRecognizer.authorizationStatus() == .authorized ? .granted : .missing
         case .camera:
             switch permissions.camera {
             case .granted: return .granted
@@ -1134,6 +1137,7 @@ private struct PermissionPortalRow: View {
             || Permissions.shared.calendarAccess == .writeOnly
         case .camera: return Permissions.shared.camera == .undetermined
         case .microphone: return Permissions.shared.microphone == .undetermined
+        case .speechRecognition: return SFSpeechRecognizer.authorizationStatus() == .notDetermined
         case .filesAndFolders, .automationFinder, .automationPlayback, .audioCapture,
              .appManagement: return false
         }
@@ -1152,6 +1156,10 @@ private struct PermissionPortalRow: View {
         case .calendar: Permissions.shared.requestCalendar()
         case .camera: Permissions.shared.requestCamera()
         case .microphone: Permissions.shared.requestMicrophone()
+        case .speechRecognition:
+            SFSpeechRecognizer.requestAuthorization { _ in
+                DispatchQueue.main.async { Permissions.shared.refresh() }
+            }
         case .filesAndFolders, .automationFinder, .automationPlayback, .audioCapture,
              .appManagement:
             break
@@ -1168,6 +1176,10 @@ private struct PermissionPortalRow: View {
         case .automationFinder, .automationPlayback: Permissions.shared.openAutomationSettings()
         case .audioCapture: Permissions.shared.openAudioCaptureSettings()
         case .microphone: Permissions.shared.openMicrophoneSettings()
+        case .speechRecognition:
+            if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_SpeechRecognition") {
+                NSWorkspace.shared.open(url)
+            }
         case .calendar: Permissions.shared.openCalendarSettings()
         case .camera: Permissions.shared.openCameraSettings()
         case .appManagement: Permissions.shared.openAppManagementSettings()
@@ -1242,6 +1254,7 @@ extension AppFeature {
         case .screenOCR: return s.ocrName
         case .screenshot: return FeatureStrings.screenshot(language).pageTitle
         case .screenRecorder: return FeatureStrings.recorder(language).pageTitle
+        case .meetingNotes: return FeatureStrings.meetings(language).title
         case .cameraPreview: return FeatureStrings.cameraPreview(language).pageTitle
         case .wallpaper: return FeatureStrings.wallpaper(language).pageTitle
         case .notchGestures: return FeatureStrings.notchGestures(language).title
@@ -1330,6 +1343,7 @@ extension AppFeature {
         case .screenOCR: return hub.descScreenOCR
         case .screenshot: return FeatureStrings.screenshot(L10n.shared.language).hubDescription
         case .screenRecorder: return FeatureStrings.recorder(L10n.shared.language).hubDescription
+        case .meetingNotes: return FeatureStrings.meetings(L10n.shared.language).description
         case .cameraPreview: return FeatureStrings.cameraPreview(L10n.shared.language).hubDescription
         case .wallpaper: return FeatureStrings.wallpaper(L10n.shared.language).hubDescription
         case .notchGestures: return FeatureStrings.notchGestures(L10n.shared.language).description
@@ -1386,6 +1400,7 @@ extension AppPermission {
         case .automationPlayback: return FeatureStrings.notchMusicExtras(L10n.shared.language).automationPermission
         case .audioCapture: return hub.permAudioCapture
         case .microphone: return FeatureStrings.recorder(L10n.shared.language).microphonePermissionName
+        case .speechRecognition: return FeatureStrings.meetings(L10n.shared.language).speechPermission
         case .calendar: return FeatureStrings.notchCalendar(L10n.shared.language).title
         case .camera: return FeatureStrings.cameraPreview(L10n.shared.language).permName
         case .appManagement: return FeatureStrings.settingsCategories(L10n.shared.language).appManagement
@@ -1404,6 +1419,7 @@ extension AppPermission {
         case .audioCapture: return hub.explainAudioCapture
         case .microphone:
             return FeatureStrings.recorder(L10n.shared.language).microphonePermissionExplain
+        case .speechRecognition: return FeatureStrings.meetings(L10n.shared.language).speechExplanation
         case .calendar: return FeatureStrings.notchCalendar(L10n.shared.language).permission
         case .camera: return FeatureStrings.cameraPreview(L10n.shared.language).permExplain
         case .appManagement: return hub.explainAppManagement

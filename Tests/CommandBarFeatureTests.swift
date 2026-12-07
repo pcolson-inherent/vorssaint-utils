@@ -3398,12 +3398,24 @@ enum CommandBarTerminationContract {
             return relaunchAllowed
         }
     }
+    final class Meetings {
+        static var existing: Meetings?
+        var isBusy = true
+        var requests = 0
+        var completion: (() -> Void)?
+
+        func prepareForTermination(_ completion: @escaping () -> Void) {
+            requests += 1
+            self.completion = completion
+        }
+    }
     class Fixture {
         typealias ScreenRecorderService = Recorder
         typealias NSApplication = Application
         typealias CommandBarService = Bar
         typealias FinderNewFileService = Finder
         typealias FeatureRuntime = Runtime
+        typealias MeetingService = Meetings
         var terminationPreparationPending = false
     }
     // The actual FeatureRuntime relaunch methods are extracted alongside
@@ -3448,6 +3460,7 @@ enum CommandBarTerminationContract {
             }
         }
         defer {
+            Meetings.existing = nil
             Bar.shared = CommandBarInputSourceContract.Service()
             CommandBarInputSourceContract.Sources.current = "original"
             CommandBarInputSourceContract.Sources.selected = []
@@ -3633,6 +3646,21 @@ enum CommandBarTerminationContract {
         suite.expect(!relaunch.prepareRelaunchIfRequested() && Spawn.attempts == 2
                      && !relaunch.relaunchRequested,
                      "a failed helper launch refuses termination without retaining the restart request")
+
+        let (meetingHost, meetingApp) = reset(borrowed: true)
+        let meetings = Meetings()
+        Meetings.existing = meetings
+        suite.expect(meetingHost.applicationShouldTerminate(meetingApp) == .terminateLater
+            && meetingApp.replies.isEmpty && meetings.requests == 1 && Runtime.shared.preparationCount == 0,
+            "quit waits for active meeting files to finish before replying or preparing a relaunch")
+        suite.expect(meetingHost.applicationShouldTerminate(meetingApp) == .terminateLater
+            && meetings.requests == 1, "repeated quit requests do not start competing audio teardowns")
+        meetings.completion?()
+        awaitReply(meetingApp)
+        suite.expect(meetingApp.replies == [true] && meetingApp.sourceAtReply == ["original"]
+            && Runtime.shared.preparationCount == 1 && !meetingHost.terminationPreparationPending,
+            "meeting teardown completes before input restoration and the single quit reply")
+        Meetings.existing = nil
     }
 }
 

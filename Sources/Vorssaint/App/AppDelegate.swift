@@ -332,7 +332,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate, NSW
         if terminationPreparationPending { return .terminateLater }
         let finderPending = FinderNewFileService.beginTermination()
         let audioPending = ScreenRecorderService.shared.beginTermination()
-        if !finderPending && !audioPending && !CommandBarService.shared.hasBorrowedInputSource {
+        let meetings = MeetingService.existing.flatMap { $0.isBusy ? $0 : nil }
+        if !finderPending && !audioPending && meetings == nil && !CommandBarService.shared.hasBorrowedInputSource {
             guard FeatureRuntime.shared.prepareRelaunchIfRequested() else {
                 FinderNewFileService.cancelTermination()
                 ScreenRecorderService.shared.cancelTermination()
@@ -341,25 +342,30 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate, NSW
             return .terminateNow
         }
         terminationPreparationPending = true
-        // AppKit can wait inside a main-queue callback. Both barriers deliver
-        // on the main run loop in its ordinary and modal modes.
-        ScreenRecorderService.shared.finishAudioBeforeTermination { [weak self] in
-            FinderNewFileService.finishPendingIOBeforeTermination { [weak self] in
-                CommandBarService.shared.restoreBorrowedInputSource()
-                let accepted = FeatureRuntime.shared.prepareRelaunchIfRequested()
-                if !accepted {
-                    FinderNewFileService.cancelTermination()
-                    ScreenRecorderService.shared.cancelTermination()
+        // AppKit can wait inside a main-queue callback. Every barrier delivers
+        // on the main run loop in its ordinary and modal modes. An active
+        // meeting saves its audio first; it cannot resume after teardown.
+        let finish = {
+            ScreenRecorderService.shared.finishAudioBeforeTermination { [weak self] in
+                FinderNewFileService.finishPendingIOBeforeTermination { [weak self] in
+                    CommandBarService.shared.restoreBorrowedInputSource()
+                    let accepted = FeatureRuntime.shared.prepareRelaunchIfRequested()
+                    if !accepted {
+                        FinderNewFileService.cancelTermination()
+                        ScreenRecorderService.shared.cancelTermination()
+                    }
+                    self?.terminationPreparationPending = false
+                    sender.reply(toApplicationShouldTerminate: accepted)
                 }
-                self?.terminationPreparationPending = false
-                sender.reply(toApplicationShouldTerminate: accepted)
             }
         }
+        if let meetings { meetings.prepareForTermination(finish) } else { finish() }
         return .terminateLater
     }
 
     func applicationWillTerminate(_ notification: Notification) {
         isTerminating = true
+        MeetingModelManager.existing?.cancel()
         CommandBarService.shared.restoreBorrowedInputSource()
         if AppFeature.notch.isAvailable { NotchService.shared.stop(restoreCapture: false) }
         // Quitting properly means the start worked, whenever it happened.

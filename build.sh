@@ -277,6 +277,22 @@ if (( TEST )); then
     TEST_OBJECT_DIR="build/objects/tests"
     mkdir -p "$TEST_OBJECT_DIR"
     TEST_SOURCES=(
+        Sources/Vorssaint/Core/MeetingStrings.swift
+        Sources/Vorssaint/Core/MeetingFlowStrings.swift
+        Sources/Vorssaint/Core/MeetingSummaryStrings.swift
+        Sources/Vorssaint/Services/Meetings/MeetingDocument.swift
+        Sources/Vorssaint/Services/Meetings/MeetingAudioWriter.swift
+        Sources/Vorssaint/Services/Meetings/MeetingLocalChat.swift
+        Sources/Vorssaint/Services/Meetings/MeetingAppleSummarizer.swift
+        Sources/Vorssaint/Services/Meetings/MeetingTranscriber.swift
+        Sources/Vorssaint/Services/Meetings/MeetingVisualEvidence.swift
+        Sources/Vorssaint/Services/Meetings/MeetingWindowCapture.swift
+        Sources/Vorssaint/Core/MeetingVisualStrings.swift
+        Sources/Vorssaint/Core/MeetingModelStrings.swift
+        Sources/Vorssaint/Services/Meetings/MeetingSpeechModels.swift
+        Sources/Vorssaint/Services/Meetings/MeetingModelManager.swift
+        Sources/Vorssaint/Services/Meetings/MeetingWhisperTranscriber.swift
+        Sources/Vorssaint/Services/BoundedDownloadDelegate.swift
         Sources/Vorssaint/Services/Media/MediaSupport.swift
         Sources/Vorssaint/Services/EventTapSupport.swift
         Sources/Vorssaint/Services/EventTap.swift
@@ -642,6 +658,7 @@ if (( TEST )); then
         -module-name VorssaintTests -output-file-map "$TEST_OUTPUT_FILE_MAP" \
         -target "$TARGET" -sdk "$SDK" "${SDK_COMPAT_FLAGS[@]}" \
         "${VM_STATISTICS_COMPAT_FLAGS[@]}" "${CORE_AUDIO_TAP_FLAGS[@]}" "${GIF_CODEC_FLAGS[@]}" \
+        -Xlinker -weak_framework -Xlinker FoundationModels \
         "${TEST_SOURCES[@]}" "${GIF_CODEC_OBJECTS[@]}" -o build/metrics-tests
     test_status=0
     ./build/metrics-tests "${TEST_ARGS[@]}" || test_status=$?
@@ -676,7 +693,7 @@ swiftc "${APP_OPTIMIZATION_FLAGS[@]}" -incremental -enable-batch-mode -j "$(sysc
     -output-file-map "$APP_OUTPUT_FILE_MAP" \
     -target "$TARGET" -sdk "$SDK" "${SDK_COMPAT_FLAGS[@]}" "${VM_STATISTICS_COMPAT_FLAGS[@]}" "${HID_EVENT_SYSTEM_FLAGS[@]}" \
     "${CORE_AUDIO_TAP_FLAGS[@]}" "${GIF_CODEC_FLAGS[@]}" \
-    "${BUILD_VARIANT_FLAGS[@]}" \
+    "${BUILD_VARIANT_FLAGS[@]}" -Xlinker -weak_framework -Xlinker FoundationModels \
     "${APP_SOURCES[@]}" "${GIF_CODEC_OBJECTS[@]}" -o "build/$EXECUTABLE"
 xcrun dyld_info -imports "build/$EXECUTABLE" | awk -f Tests/AudioTapImports.awk
 

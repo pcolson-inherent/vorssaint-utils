@@ -25,6 +25,54 @@ When a feature needs a macOS permission such as Accessibility, Screen Recording 
 
 Manual audio recording uses only the sound sources you select. Microphone-only recording asks for microphone access and does not start screen capture or input tracking. Recording Mac sound uses ScreenCaptureKit and the recorder's existing Core Audio tap selection, with the corresponding macOS recording permissions. Audio-only files are saved locally, with one AAC track per selected source: `.m4a` for one source, or audio-only `.mov` with labelled tracks for both sources. If a selected source supplies no audio buffers, any audio received from the other source is saved with a warning; a take with no audio at all fails. Audio recordings bypass the video editor and do not upload automatically. The recording indicator provides Pause, Resume and Stop; stopping releases the capture sources. Recent captures stores the saved path rather than a second audio copy. Audio that could not be saved remains in the app’s private local recording folder across relaunches and ordinary cleanup. In Screen Recorder settings, you can save or delete these recordings. If an audio device changes during audio-only recording, recording stops with a notification and preserves the recorded part; start another recording to use the new device.
 
+## Optional meeting notes
+
+Meeting notes is an opt-in beta. Starting a recording captures all other apps'
+system sound and your microphone into separate local tracks, after a participant
+consent confirmation in the start button itself, not a remembered checkbox.
+Language and transcription-model choices are remembered and included in settings
+exports; consent and the selected visual-capture window are not. No virtual audio
+driver or meeting bot is installed.
+**Stop and transcribe** explicitly requests local recognition after audio is saved.
+Interruptions, lock, sleep, disabling the feature and quitting do not start it.
+Transcription uses Apple's on-device Speech recognition
+or a downloaded Whisper model with a local whisper.cpp engine. Cloud fallback is
+forbidden. Remote voices are mixed and are not automatically
+identified. Audio, transcripts, manual labels and conversation history remain in
+the app's Application Support folder until you delete the meeting; they are excluded
+from settings exports, but can be included in normal Mac backups.
+
+The transcription catalogue downloads models only after an explicit click.
+Those requests contact Hugging Face and its HTTPS CDN, with no audio, transcript
+or meeting metadata. Downloads are size-bounded and checked against pinned
+SHA-256 hashes. Models are stored in the separate `TranscriptionModels` folder
+and deleted individually; deleting a meeting keeps shared models.
+The optional engine installer uses Homebrew and its distribution servers only
+after an explicit action. Apple speech assets remain managed by macOS.
+Whisper processes audio locally in private temporary WAV/JSON files, removed on
+normal completion, error or cancellation; a crash can leave them in the meeting folder.
+Changing models after transcription progress requires confirmation before
+clearing the old transcript, speaker corrections and chat; audio is kept.
+
+Optional visual speaker suggestions capture only an explicitly selected meeting
+window during recording. Apple Vision reads candidate names locally, using
+highlighted tile borders as fallible speaking cues. No images are saved or sent
+to AI, and no meeting-platform account, API or bot is used. Timestamped candidate
+names are retained in the meeting metadata until deletion. A name enters exports
+or local chat only after you confirm or enter it. This is not face recognition,
+voiceprint identification or automatic audio diarization. Audio-only recording
+does not request Screen Recording. Locking the Mac stops recording.
+
+**Summarize locally** with Apple Intelligence runs Apple's on-device model in
+process; the transcript is not sent anywhere. Only an explicit local-chat
+question, or a summary with the Ollama option, sends the transcript (and, for
+chat, the conversation) to Ollama at `127.0.0.1:11434`. Proxy routing and redirects are disabled, and model
+metadata must identify a local GGUF model, not a cloud model or alias. Configure
+Ollama with `OLLAMA_NO_CLOUD=1`; the local server remains part of your trust
+boundary. Summaries are stored with the meeting. Exported transcripts and
+summaries go only to a file you select. See
+[Meeting notes](meetings.md) for limitations, context limits, storage and deletion.
+
 ## Optional notch features
 
 Calendar access is requested only from the permission button. The notch reads upcoming events through the system calendar service; it does not create, change or delete events. Event text stays in memory and is cleared when the notch stops or the Mac locks. The optional countdown and time left can show the title of the next event, or of the one in progress, in the closed notch, including in screen captures when notch capture is enabled. Events you choose for the countdown are remembered on this Mac by their calendar identifiers and end times, without their text, are forgotten once they end and are left out of settings backups. While the island is open, the Calendar shortcut on its Controls page shows the next appointment's start time and title, which also appear in screen captures when notch capture is enabled.

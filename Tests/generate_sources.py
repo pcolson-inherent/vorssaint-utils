@@ -94,6 +94,42 @@ def main():
           + "}\nenum Backup {\n"
           + declaration("Sources/Vorssaint/Services/SettingsBackup.swift", "    static func apply(settings:")
           + "}\n}\n")
+    meeting = "Sources/Vorssaint/Services/Meetings/MeetingService.swift"
+    write("MeetingFlow.swift", "import AppKit\nimport Foundation\n"
+          + "extension MeetingFlowTests {\n@MainActor final class Service: Fixture {\n"
+          + next(line + "\n" for line in (ROOT / meeting).read_text().splitlines()
+                 if line.startswith("    private var terminating =")).replace("private ", "", 1)
+          + declaration(meeting, "    private func interruptActiveWork(").replace("private func", "func", 1)
+          + declaration(meeting, "    func stop(")
+          + declaration(meeting, "    private func finishRecording(").replace("private func", "func", 1)
+          + declaration(meeting, "    @objc private func stopFromMenu(").replace("@objc private func", "func", 1)
+          + declaration(meeting, "    func refreshDocuments(")
+          + "}\n}\n")
+    write("MeetingWindowLayout.swift", "import AppKit\nimport Speech\nimport SwiftUI\n"
+          + "extension MeetingWindowLayoutTests {\n"
+          + declaration("Sources/Vorssaint/UI/Meetings/MeetingView.swift", "struct MeetingView:")
+              .replace("@State private var showingModels = false",
+                       "@State private var showingModels = MeetingService.shared.showingModels")
+              .replace("@State private var showingOptions = false",
+                       "@State private var showingOptions = true")
+          + declaration("Sources/Vorssaint/UI/Meetings/MeetingView.swift", "private struct MeetingSegmentRow:")
+          + declaration("Sources/Vorssaint/UI/Meetings/MeetingModelCatalog.swift", "struct MeetingModelCatalog:")
+          + declaration("Sources/Vorssaint/UI/Meetings/MeetingWindowPicker.swift", "struct MeetingWindowPicker:")
+          + declaration("Sources/Vorssaint/UI/MenuPanel/PanelMeetingView.swift", "struct PanelMeetingView:")
+              .replace("@State private var selectedWindowID: CGWindowID?",
+                       "@State private var selectedWindowID: CGWindowID? = MeetingService.shared.fixtureWindowID")
+              .replace("@State private var visualEnabled = false",
+                       "@State private var visualEnabled = MeetingService.shared.fixtureVisualEnabled")
+              .replace("@State private var title = \"\"",
+                       "@State private var title = MeetingService.shared.fixtureTitle")
+              .replace(".panelCard()", ".padding(10)")
+          + (ROOT / "Sources/Vorssaint/UI/HomebrewOperationStatusView.swift").read_text()
+              .replace("import AppKit\n", "").replace("import SwiftUI\n", "")
+          + "\n}\nextension MeetingWindowLayoutTests.PanelMeetingView {\n"
+          + "func appDelegate() -> MeetingMenuTests.Delegate? { nil }\n"
+          + "}\nextension MeetingWindowLayoutTests.MeetingService {\n"
+          + declaration(meeting, "    private func makeWindow(").replace("private func", "func", 1)
+          + "}\n")
     write("SettingsCommandDispatch.swift", "import Foundation\n"
           + "extension SettingsFeatureTests.CommandDispatchHost {\nstatic func run() {\n"
           # Both app entry points are named main.swift. Keep diagnostics in

@@ -812,6 +812,11 @@ enum DefaultsKey {
     static let recorderSharingEnabled = "recorderSharingEnabled"
     static let panelUtilityScreenRecorder = "panelUtilityScreenRecorder"
     static let panelUtilityPortManager = "panelUtilityPortManager"
+    static let panelUtilityMeetingNotes = "panelUtilityMeetingNotes"
+    static let meetingSpokenLocale = "meetingSpokenLocale"
+    static let meetingTranscriptionModel = "meetingTranscriptionModel"
+    static let meetingOllamaModel = "meetingOllamaModel"
+    static let meetingSummaryEngine = "meetingSummaryEngine"
 
     // Window Layout — snapping, global shortcuts and optional pointer gestures.
     static let windowLayoutShortcutsEnabled = "windowLayoutShortcutsEnabled"
@@ -1987,6 +1992,11 @@ enum Defaults {
         DefaultsKey.recorderSharingEnabled: true,
         DefaultsKey.panelUtilityScreenRecorder: true,
         DefaultsKey.panelUtilityPortManager: true,
+        DefaultsKey.panelUtilityMeetingNotes: true,
+        DefaultsKey.meetingSpokenLocale: Locale.current.identifier,
+        DefaultsKey.meetingTranscriptionModel: MeetingSpeechModel.apple.id,
+        DefaultsKey.meetingOllamaModel: "",
+        DefaultsKey.meetingSummaryEngine: MeetingSummaryEngine.apple.rawValue,
         DefaultsKey.screenshotShowCaptureMenuOnShortcut: true,
         DefaultsKey.recorderShowCaptureMenuOnShortcut: true,
         DefaultsKey.screenOCRShowCaptureMenuOnShortcut: false,

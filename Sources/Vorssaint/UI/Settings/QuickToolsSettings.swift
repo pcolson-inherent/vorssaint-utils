@@ -30,6 +30,21 @@ struct QuickToolsSettings: View {
 
     var body: some View {
         Form {
+            if AppFeature.meetingNotes.isAvailable {
+                Section {
+                    Button {
+                        MeetingService.shared.show()
+                    } label: {
+                        Label(FeatureStrings.meetings(l10n.language).open, systemImage: "waveform.badge.mic")
+                    }
+                    Text(FeatureStrings.meetings(l10n.language).description)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                } header: {
+                    Text(FeatureStrings.meetings(l10n.language).title)
+                }
+                .settingsFormSectionAnchor(.meetingNotes)
+            }
             if AppFeature.quickLauncher.isAvailable {
                 Section {
                     Button {
