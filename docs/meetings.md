@@ -209,7 +209,9 @@ The picker then shows the application name and window number, such as
 Untitled browser windows remain available through **Show all windows**, without
 guessing that they contain a meeting.
 
-Only the selected window is captured, at most once a second depending on OCR speed,
+A full-screen meeting window works: it is listed and captured even while it is in
+another Space (for example while the Vorssaint window is in front). A minimized
+window cannot be read. Only the selected window is captured, at most once a second depending on OCR speed,
 at a maximum of 1,280 pixels per side. Window identity includes the owning process.
 Each capture and reading is limited to 3 seconds: a failed, slow or stuck frame is
 skipped and capture retries the next second, so one bad frame never ends visual

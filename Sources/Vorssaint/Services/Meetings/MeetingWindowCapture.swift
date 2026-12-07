@@ -21,11 +21,13 @@ enum MeetingWindowCapture {
 
     static func windows() async throws -> [Window] {
         guard CGPreflightScreenCaptureAccess() else { throw MeetingError.visualPermission }
+        // Include windows outside the current Space: a full-screen meeting lives in
+        // its own Space and is "off screen" while the Vorssaint window is in front.
         let content = try await SCShareableContent.excludingDesktopWindows(
-            true, onScreenWindowsOnly: true)
+            true, onScreenWindowsOnly: false)
         return content.windows.compactMap { window in
             guard let application = window.owningApplication,
-                  application.processID != getpid(), window.isOnScreen,
+                  application.processID != getpid(), window.windowLayer == 0,
                   window.frame.width >= 200, window.frame.height >= 120
             else { return nil }
             return makeWindow(id: window.windowID, processID: application.processID,
@@ -86,12 +88,13 @@ enum MeetingWindowCapture {
     static func capture(_ selected: Window, start: TimeInterval) async throws -> Frame {
         try Task.checkCancellation()
         guard CGPreflightScreenCaptureAccess() else { throw MeetingError.visualPermission }
+        // Not limited to on-screen windows: a full-screen meeting in another Space
+        // can still be captured. A closed window disappears from this list.
         let content = try await SCShareableContent.excludingDesktopWindows(
-            true, onScreenWindowsOnly: true)
+            true, onScreenWindowsOnly: false)
         try Task.checkCancellation()
         guard let window = content.windows.first(where: {
             $0.windowID == selected.id && $0.owningApplication?.processID == selected.processID
-                && $0.isOnScreen
         }) else { throw MeetingError.visualCapture }
         let filter = SCContentFilter(desktopIndependentWindow: window)
         let configuration = try configuration(for: filter.contentRect.size)
