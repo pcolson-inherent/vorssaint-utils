@@ -9,6 +9,7 @@ import Foundation
 /// process and no WhisperKit link.
 enum DictationSupportTests {
     static func run(_ suite: TestSuite) {
+        editing(suite)
         modelChoices(suite)
         languageModes(suite)
         activationModes(suite)
@@ -22,6 +23,38 @@ enum DictationSupportTests {
         registeredDefaults(suite)
         featureCatalogWiring(suite)
         shortcutRole(suite)
+    }
+
+    private static func editing(_ suite: TestSuite) {
+        var options = DictationEditing()
+        suite.expect(options.destination == nil && !options.history && !options.screen && !options.clipboard,
+                     "no network, storage or context by default")
+        options.dictionary = "voice => speech\nvoice ink => VoiceInk\nVoiceInk => product\nC++ => CPP\ncoût => $5"
+        suite.expect(options.replace("VOICE INK, voice! invoice C++ coût") == "VoiceInk, speech! invoice CPP $5",
+                     "longest phrase wins, whole words, literal punctuation, no cascading")
+        options.instruction = "default"
+        options.profiles = "Slack => informal\ncom.apple.Safari => browser\nhttps://mail.example.org/work => professional"
+        suite.expect(options.usesURLs, "URL profile enables local matching")
+        suite.expect(options.prompt(app: "slack", bundle: "", page: nil) == "informal", "app profile")
+        suite.expect(options.prompt(app: "", bundle: "com.apple.Safari", page: URL(string: "https://mail.example.org/work/1")) == "professional", "URL wins")
+        suite.expect(options.prompt(app: "", bundle: "com.apple.Safari", page: URL(string: "https://mail.example.org.other/work")) == "browser", "exact host")
+        suite.expect(options.prompt(app: "", bundle: "", page: nil) == "default", "custom default")
+        options.provider = .ollama
+        let request = try? options.request(text: "Bonjour", prompt: "formal", context: "", key: "ignored")
+        suite.expect(request?.url?.host == "127.0.0.1" && request?.value(forHTTPHeaderField: "Authorization") == nil, "local request has no token")
+        suite.expect((try? options.decode(Data(#"{"message":{"content":" Bonjour ! "}}"#.utf8))) == "Bonjour !", "Ollama result")
+        options.provider = .compatible
+        let remote = try? options.request(text: "Hello", prompt: "test", context: "selection", key: "example")
+        suite.expect(remote?.value(forHTTPHeaderField: "Authorization") == "Bearer example", "API authorization")
+        suite.expect((try? options.decode(Data(#"{"choices":[{"message":{"content":"Hello!"}}]}"#.utf8))) == "Hello!", "chat result")
+        for invalid in ["{}", "error", #"{"choices":[{"message":{"content":" "}}]}"#,
+                        #"{"choices":[{"message":{"content":"cut"},"finish_reason":"length"}]}"#] {
+            suite.expect((try? options.decode(Data(invalid.utf8))) == nil, "ignore incomplete responses")
+        }
+        for endpoint in ["http://example.org", "https://user@example.org", "https://example.org/?test=1", ""] {
+            options.endpoint = endpoint
+            suite.expect(options.destination == nil, "reject invalid endpoint")
+        }
     }
 
     private static func modelChoices(_ suite: TestSuite) {

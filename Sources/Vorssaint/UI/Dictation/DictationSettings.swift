@@ -86,6 +86,8 @@ struct DictationSettings: View {
                 Text(strings.transcriptSection)
             }
 
+            DictationEditingSettings(french: l10n.language == .fr)
+
             Section {
                 Text(strings.modelEnglishCaption)
                     .font(.caption)

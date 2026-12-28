@@ -81,7 +81,7 @@ If you select both sources for an audio-only recording and only one provides aud
 
 **If you say no.** Screen recording still works without your microphone. System audio remains a separate choice. Dictation cannot start until microphone access is granted.
 
-**Optional.** Yes. Microphone audio stays on your Mac unless you explicitly create a temporary link for a finished recording. Dictation never uploads audio.
+**Optional.** Yes. Microphone audio stays on your Mac unless you explicitly create a temporary link for a finished recording. Dictation never uploads audio. Optional AI editing can send the transcript to the provider you select. URL profiles use the document URL exposed by Accessibility. Separate opt-ins add the window title and selected text or clipboard text to the request. No screenshot is taken.
 
 ## Camera
 

@@ -11,6 +11,7 @@ struct NotchNotice: Equatable {
     let title: String
     let detail: String
     let symbol: String
+    var isDictation = false
     var accessibilityDetail: String? = nil
     var level: Double? = nil
     var notification: NotchNotificationContent? = nil
@@ -1935,7 +1936,7 @@ final class NotchService: ObservableObject {
 
     private func syncNoticeWithPreferences() {
         guard let notice else { return }
-        if !NotchSupport.routes(notice.event) || (notice.notificationID != nil && hiddenUntilHover) {
+        if !(notice.isDictation ? NotchSupport.isEnabled() : NotchSupport.routes(notice.event)) || (notice.notificationID != nil && hiddenUntilHover) {
             dismissNotice()
         }
     }
@@ -2527,7 +2528,7 @@ final class NotchService: ObservableObject {
 
     @discardableResult
     func show(_ incoming: NotchNotice) -> Bool {
-        guard showsSystemFeedback, NotchSupport.routes(incoming.event),
+        guard showsSystemFeedback, (incoming.isDictation ? NotchSupport.isEnabled() : NotchSupport.routes(incoming.event)),
               NotchSupport.shouldReplace(notice?.event, with: incoming.event, held: noticeExpanded) else { return false }
         // A replacement can see the pointer outside before the old banner's
         // tracking exit. Its pending opening must not restart the new timer.
@@ -2574,10 +2575,14 @@ final class NotchService: ObservableObject {
     }
 
     func activateNotice(_ selectedNotice: NotchNotice, fromEdgePress: Bool = false) {
-        guard acceptsSystemFeedback, noticeCanPresent, NotchSupport.routes(selectedNotice.event) else { return }
+        guard acceptsSystemFeedback, noticeCanPresent, (selectedNotice.isDictation ? NotchSupport.isEnabled() : NotchSupport.routes(selectedNotice.event)) else { return }
         let shown = stripNotice
         guard shown?.clickTarget == selectedNotice.clickTarget
             || (fromEdgePress && shown == nil) else { return }
+        if selectedNotice.isDictation {
+            if notice == selectedNotice { DictationService.shared.stopFromUI() }
+            return
+        }
         if let id = selectedNotice.notificationID {
             guard NotchNotificationService.shared.openingID == nil else { return }
             // The pointer stays where the banner was; like a click on the
@@ -2682,8 +2687,21 @@ final class NotchService: ObservableObject {
     /// A partial result is confirmed by the floating panel alone, so the
     /// notice left by the press before it must not contradict the warning.
     func retractMicrophoneNotice() {
-        guard notice?.event == .microphone else { return }
+        guard notice?.event == .microphone, notice?.isDictation != true else { return }
         dismissNotice()
+    }
+
+    // Keep only our own microphone status pinned. A replacement notice has
+    // its normal lifetime and must survive the end of the dictation session.
+    func updateDictation(_ label: String?) {
+        guard let label, noticeCanPresent else {
+            if notice?.isDictation == true { dismissNotice() }
+            return
+        }
+        if show(NotchNotice(event: .microphone, title: "", detail: label, symbol: "waveform.badge.mic", isDictation: true)) {
+            noticeWork?.cancel()
+            noticeWork = nil
+        }
     }
 
     /// The close button of a held preview also takes the message out of the

@@ -476,6 +476,7 @@ if (( TEST )); then
         Sources/Vorssaint/Core/PortManagerStrings.swift
         Sources/Vorssaint/Core/DictationStrings.swift
         Sources/Vorssaint/Services/Dictation/DictationSupport.swift
+        Sources/Vorssaint/Services/Dictation/DictationEditing.swift
 
         Sources/Vorssaint/Core/WhatsAppDownloadStrings.swift
         Sources/Vorssaint/Core/WhatsAppOrganizerStrings.swift

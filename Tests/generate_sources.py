@@ -2172,6 +2172,7 @@ def main():
               "    private func handleScreenEdgeEvent(", "    private func handleScreenEdgeClick(",
               "    private func removeScreenEdgeClickMonitors("])
           .replace("NotchSupport.routes(selectedNotice.event)", "self.routesNotices")
+          .replace("DictationService.shared.stopFromUI()", "self.dismissNotice()")
           + "}\n}\n")
     write("NotchClickElsewhere.swift", "import AppKit\nextension NotchClickElsewhereTests {\nfinal class Service: State {\n"
           + declaration(notch, "    private func clickedElsewhere(").replace("    private ", "    ", 1)

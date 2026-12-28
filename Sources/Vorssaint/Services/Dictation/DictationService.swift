@@ -35,6 +35,7 @@ final class DictationService: ObservableObject {
 
     private let hotkey = QuickToolHotkey(id: 90)
     private let helper = DictationHelperClient()
+    private var sessionOptions = DictationEditing()
     private var targetApp: NSRunningApplication?
     private var pendingPaste: ClipboardHistoryPasteRequest?
     private var pressStartedAt: Date?
@@ -121,6 +122,17 @@ final class DictationService: ObservableObject {
 
     private func setPhase(_ phase: DictationSupport.SessionPhase) {
         sessionUI.phase = phase
+        if AppFeature.notch.isAvailable {
+            let strings = FeatureStrings.dictation(L10n.shared.language)
+            let label: String?
+            switch phase {
+            case .preparing: label = strings.hudPreparingTitle
+            case .listening: label = strings.hudListeningTitle
+            case .finalizing: label = strings.hudProcessingTitle
+            default: label = nil
+            }
+            NotchService.shared.updateDictation(DictationWorkspace.shared.options.island ? label : nil)
+        }
         DictationHUD.refresh(using: self)
     }
 
@@ -392,6 +404,7 @@ final class DictationService: ObservableObject {
         }
         pendingPaste?.cancel()
         pendingPaste = nil
+        sessionOptions = DictationWorkspace.shared.options
         targetApp = app
         finishWhenReady = false
         pressStartedAt = Date()
@@ -477,8 +490,39 @@ final class DictationService: ObservableObject {
                 return
             }
 
+            let workspace = DictationWorkspace.shared
+            let options = sessionOptions
+            let local = options.replace(cleaned)
+            var output = local
+            if options.provider != .off, options == workspace.options, let app = targetApp,
+               NSWorkspace.shared.frontmostApplication == app, !IsSecureEventInputEnabled() {
+                installCancelMonitor()
+                let (page, context) = await DictationWorkspace.reference(pid: app.processIdentifier, options: options)
+                guard !Task.isCancelled else { return }
+                if workspace.options == options, NSWorkspace.shared.frontmostApplication == app,
+                   !IsSecureEventInputEnabled() {
+                    do {
+                        guard let url = options.destination else { throw URLError(.badURL) }
+                        let key = options.provider == .compatible ? try DictationWorkspace.key(for: url) : nil
+                        let prompt = options.prompt(app: app.localizedName ?? "", bundle: app.bundleIdentifier ?? "", page: page)
+                        let request = try options.request(text: local, prompt: prompt, context: context, key: key)
+                        output = try await options.edit(request)
+                    } catch {
+                        guard !Task.isCancelled else { return }
+                        QuickToolHUD.show(icon: "exclamationmark.triangle",
+                                          message: L10n.shared.language == .fr
+                                            ? "IA indisponible · dictée locale conservée"
+                                            : "AI unavailable · kept local text")
+                    }
+                }
+                guard !Task.isCancelled else { return }
+                tearDownCancelMonitor()
+            }
+            if options.history {
+                workspace.remember(original: transcript, result: output, app: targetApp?.localizedName ?? "")
+            }
             setPhase(.inserting)
-            insert(cleaned)
+            insert(output)
             setPhase(.idle)
             setPartialText("")
             DictationHUD.hide()

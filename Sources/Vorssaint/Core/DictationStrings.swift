@@ -121,7 +121,7 @@ extension DictationFeatureStrings {
     static let enUS = DictationFeatureStrings(
         pageTitle: "Dictation",
         hubDescription: "Use a shortcut to speak and paste offline speech-to-text into the focused app",
-        settingsIntro: "Dictation turns your speech into text on this Mac and pastes it into the focused app. Models run entirely on-device; nothing is uploaded. Slower Macs may feel laggy or struggle with larger models.",
+        settingsIntro: "Dictation turns your speech into text on this Mac and pastes it into the focused app. Optional AI editing can send text to a service you choose. Slower Macs may feel laggy or struggle with larger models.",
         shortcutSection: "Shortcut",
         shortcutToggle: "Enable dictation shortcut",
         activationSection: "Activation",
@@ -210,7 +210,7 @@ extension DictationFeatureStrings {
     static let nl = DictationFeatureStrings(
         pageTitle: "Dicteren",
         hubDescription: "Gebruik een sneltoets om te spreken en offline spraak-naar-tekst in de actieve app te plakken",
-        settingsIntro: "Dicteren zet je spraak om in tekst op deze Mac en plakt deze in de actieve app. Modellen draaien volledig op het apparaat; er wordt niets geüpload. Oudere Macs kunnen trager aanvoelen of moeite hebben met grotere modellen.",
+        settingsIntro: "Dicteren zet je spraak om in tekst op deze Mac en plakt deze in de actieve app. Optionele AI-bewerking kan tekst naar een gekozen dienst sturen. Oudere Macs kunnen trager aanvoelen of moeite hebben met grotere modellen.",
         shortcutSection: "Sneltoets",
         shortcutToggle: "Sneltoets voor dicteren inschakelen",
         activationSection: "Activering",
