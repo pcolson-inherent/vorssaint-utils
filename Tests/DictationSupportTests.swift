@@ -9,6 +9,7 @@ import Foundation
 /// process and no WhisperKit link.
 enum DictationSupportTests {
     static func run(_ suite: TestSuite) {
+        cliEditing(suite)
         editing(suite)
         modelChoices(suite)
         languageModes(suite)
@@ -23,6 +24,44 @@ enum DictationSupportTests {
         registeredDefaults(suite)
         featureCatalogWiring(suite)
         shortcutRole(suite)
+    }
+
+    private static func cliEditing(_ suite: TestSuite) {
+        var options = DictationEditing()
+        let oldData = try? JSONEncoder().encode(options)
+        suite.expect(oldData.flatMap { try? JSONDecoder().decode(DictationEditing.self, from: $0) } == options,
+                     "settings without CLI models load")
+        for (provider, model) in [(DictationEditing.Provider.codex, "gpt-5.4-mini"),
+                                  (.claude, "claude-haiku-4-5"), (.opencode, "openai/gpt-5.4-mini")] {
+            options.provider = provider
+            suite.expect(options.cliModel == model, "exact model identifier")
+            options.cliModel = "custom/" + model
+            let args = (try? options.cliArguments()) ?? []
+            suite.expect(args.drop(while: { $0 != "--model" }).dropFirst().first == options.cliModel,
+                         "CLI receives the selected model unchanged")
+            suite.expect(options.destination == nil, "CLI never uses the API endpoint")
+        }
+        let events = """
+        {"type":"step_start"}
+        {"type":"reasoning","part":{"text":"hidden"}}
+        {"type":"text","part":{"text":"Bonjour !"}}
+        {"type":"step_finish","part":{"reason":"stop"}}
+        """
+        suite.expect((try? options.cliResult(Data(events.utf8))) == "Bonjour !", "OpenCode extracts text only")
+        suite.expect((try? options.cliResult(Data((events + "\n{\"type\":\"error\"}").utf8))) == nil, "OpenCode discards partial errors")
+        options.cliModel = "missing-provider"
+        suite.expect((try? options.cliArguments()) == nil, "OpenCode requires provider/model")
+        options.provider = .claude
+        let json = #"{"subtype":"success","is_error":false,"result":"Voilà."}"#
+        suite.expect((try? options.cliResult(Data(json.utf8))) == "Voilà.", "Claude extracts result")
+        suite.expect((try? options.cliResult(Data(#"{"is_error":true,"result":"error"}"#.utf8))) == nil, "Claude failure")
+        options.provider = .codex
+        suite.expect(options.cliModel == "custom/gpt-5.4-mini", "independent model per CLI")
+        suite.expect((try? options.cliResult(Data("Texte.\n".utf8))) == "Texte.", "Codex final message")
+        options.cliModel = "--help"
+        suite.expect((try? options.cliArguments()) == nil, "reject option as model")
+        suite.expect(DictationSupport.ModelChoice.largeTurbo.displayName == "Large v3 Turbo"
+                     && DictationSupport.ModelChoice.baseEn.displayName == "Base (English)", "model names include versions and language")
     }
 
     private static func editing(_ suite: TestSuite) {

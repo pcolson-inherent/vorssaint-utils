@@ -95,6 +95,8 @@ Selecting a Claude account changes only which existing Claude Code profile Vorss
 
 15. **Optional dictation editing.** Editing is off by default. Local dictionary substitutions work independently. Ollama receives text at `127.0.0.1:11434/api/chat`. Use a local model for offline editing. Compatible APIs receive text at the HTTPS Chat Completions URL you configure. The API key is stored in Keychain for that endpoint. Each request includes the transcript and instructions. URL rules match the accessible window document locally, without adding the URL to the request. Separate switches add the active window title and selection or clipboard text. These can contain private information. Filters cannot identify every secret. Audio is never included. Canceling cannot recall a request already sent.
 
+Choosing Codex CLI, Claude Code or OpenCode passes the transcript, style instructions and any enabled context over standard input to the installed CLI. Each tool uses its own configured account and may send the text to a remote provider or incur charges. Codex runs in ephemeral read-only mode. Claude Code runs with session persistence and built-in tools disabled. OpenCode can store a local session independently of Vorssaint history. Clearing dictation history does not remove CLI records. Canceling stops the local request but cannot recall data already sent.
+
 Settings, dictionary and profiles live under Application Support in the app’s Dictation folder. Optional history stores up to 50 original and edited texts with the app name and time in plain text there. Disabling history removes its file. No audio is stored in history.
 
 That is the entire list. There are no hidden beacons or background uploads.

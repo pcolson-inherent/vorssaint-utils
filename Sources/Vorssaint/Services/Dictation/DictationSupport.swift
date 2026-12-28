@@ -110,16 +110,16 @@ enum DictationSupport {
 
         var displayName: String {
             switch self {
-            case .tinyEn: return "Tiny English"
-            case .baseEn: return "Base English"
-            case .smallEn: return "Small English"
-            case .mediumEn: return "Medium English"
+            case .tinyEn: return "Tiny (English)"
+            case .baseEn: return "Base (English)"
+            case .smallEn: return "Small (English)"
+            case .mediumEn: return "Medium (English)"
             case .tiny: return "Tiny"
             case .base: return "Base"
             case .small: return "Small"
             case .medium: return "Medium"
-            case .largeTurbo: return "Large Turbo"
-            case .large: return "Large"
+            case .largeTurbo: return "Large v3 Turbo"
+            case .large: return "Large v3 (626 MB)"
             }
         }
 

@@ -31,10 +31,24 @@ struct DictationEditingSettings: View {
         Section {
             Picker(t("Correction et reformulation", "Proofreading and rewriting"), selection: $workspace.options.provider) {
                 Text(t("Désactivées", "Off")).tag(DictationEditing.Provider.off)
-                Text("Ollama · localhost").tag(DictationEditing.Provider.ollama)
-                Text(t("API compatible OpenAI", "OpenAI-compatible API")).tag(DictationEditing.Provider.compatible)
+                Text(options.model(for: .codex) + " · Codex CLI").tag(DictationEditing.Provider.codex)
+                Text(options.model(for: .claude) + " · Claude Code").tag(DictationEditing.Provider.claude)
+                Text(options.model(for: .opencode) + " · OpenCode").tag(DictationEditing.Provider.opencode)
+                Text(options.ollamaModel + " · Ollama").tag(DictationEditing.Provider.ollama)
+                Text(options.remoteModel + " · API compatible OpenAI").tag(DictationEditing.Provider.compatible)
             }
-            if options.provider == .ollama {
+            if let example = options.provider.defaultCLIModel {
+                TextField(t("Nom exact du modèle", "Exact model name"), text: $workspace.options.cliModel,
+                          prompt: Text(example))
+                Text(t("Installez et connectez le CLI sur ce Mac. Il reçoit la dictée et le contexte activé. Son fournisseur peut facturer les requêtes et conserver le texte.",
+                       "Install and sign in to the CLI on this Mac. It receives the dictation and enabled context. Its provider may charge for requests and retain text."))
+                    .font(.caption).foregroundStyle(.secondary)
+                if options.provider == .opencode {
+                    Text(t("Format fournisseur/modèle. OpenCode peut conserver une session locale.",
+                           "Use provider/model. OpenCode may retain a local session."))
+                        .font(.caption).foregroundStyle(.secondary)
+                }
+            } else if options.provider == .ollama {
                 TextField(t("Modèle installé", "Installed model"), text: $workspace.options.ollamaModel)
                 Text(t("Lancez Ollama sur ce Mac avec un modèle local. Le texte est envoyé à 127.0.0.1:11434.",
                        "Run Ollama on this Mac with a local model. Text is sent to 127.0.0.1:11434."))

@@ -89,14 +89,23 @@ enum BoundedProcessRunner {
                     timeout: TimeInterval,
                     maxOutputBytes: Int,
                     environment: [String: String]? = nil,
-                    cancellation: BoundedProcessCancellation? = nil) -> Result {
+                    cancellation: BoundedProcessCancellation? = nil,
+                    input: Data? = nil,
+                    workingDirectory: URL? = nil) -> Result {
         let process = Process()
         process.executableURL = URL(fileURLWithPath: path)
         process.arguments = arguments
         process.environment = environment
         let pipe = Pipe()
         process.standardOutput = pipe
-        process.standardError = pipe
+        let stdin = input.map { _ in Pipe() }
+        if let stdin {
+            process.standardInput = stdin
+            process.standardError = FileHandle.nullDevice
+        } else {
+            process.standardError = pipe
+        }
+        if let workingDirectory { process.currentDirectoryURL = workingDirectory }
 
         defer { cancellation?.release(process) }
         return collect(from: pipe, timeout: timeout, maxOutputBytes: maxOutputBytes) { finished in
@@ -112,6 +121,14 @@ enum BoundedProcessRunner {
             process.terminationHandler = { _ in finished.signal() }
             if let cancellation { try cancellation.launch(process) }
             else { try process.run() }
+            if let stdin, let input {
+                let writer = stdin.fileHandleForWriting
+                DispatchQueue.global(qos: .utility).async {
+                    defer { try? writer.close() }
+                    guard fcntl(writer.fileDescriptor, F_SETNOSIGPIPE, 1) != -1 else { return }
+                    try? writer.write(contentsOf: input)
+                }
+            }
             return BoundedChild(pid: process.processIdentifier,
                                 terminate: { process.terminate() },
                                 status: { process.terminationStatus })

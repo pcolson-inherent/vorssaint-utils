@@ -183,6 +183,11 @@ enum NetworkFeatureTests {
             timeout: 2, maxOutputBytes: 1_024)
         suite.expect(cappedProcess.status == 0 && cappedProcess.output.count == 1_024,
                "subprocess output is drained while retained memory stays bounded")
+        let piped = BoundedProcessRunner.run("/bin/sh", ["-c", "echo warning >&2; /bin/cat"],
+                                             timeout: 2, maxOutputBytes: 1024, input: Data("dictée".utf8),
+                                             workingDirectory: FileManager.default.temporaryDirectory)
+        suite.expect(piped.status == 0 && piped.output == Data("dictée".utf8),
+                     "only stdout is returned for commands receiving private input")
         let orphanStarted = Date()
         let orphanedPipe = BoundedProcessRunner.run(
             "/bin/sh", ["-c", "/bin/sleep 3 & /usr/bin/printf done"],

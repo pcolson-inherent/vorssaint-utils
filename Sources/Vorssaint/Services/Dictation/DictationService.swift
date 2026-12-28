@@ -302,22 +302,6 @@ final class DictationService: ObservableObject {
         }
     }
 
-    func title(for choice: DictationSupport.ModelChoice,
-               strings: DictationFeatureStrings) -> String {
-        switch choice {
-        case .tinyEn: return strings.modelTinyEn
-        case .baseEn: return strings.modelBaseEn
-        case .smallEn: return strings.modelSmallEn
-        case .mediumEn: return strings.modelMediumEn
-        case .tiny: return strings.modelTiny
-        case .base: return strings.modelBase
-        case .small: return strings.modelSmall
-        case .medium: return strings.modelMedium
-        case .largeTurbo: return strings.modelLargeTurbo
-        case .large: return strings.modelLarge
-        }
-    }
-
     /// HUD Stop / Cancel. Preparing always cancels; listening commits in toggle.
     func stopFromUI() {
         if DictationSupport.hudActionCommitsTranscript(
@@ -502,11 +486,15 @@ final class DictationService: ObservableObject {
                 if workspace.options == options, NSWorkspace.shared.frontmostApplication == app,
                    !IsSecureEventInputEnabled() {
                     do {
-                        guard let url = options.destination else { throw URLError(.badURL) }
-                        let key = options.provider == .compatible ? try DictationWorkspace.key(for: url) : nil
                         let prompt = options.prompt(app: app.localizedName ?? "", bundle: app.bundleIdentifier ?? "", page: page)
-                        let request = try options.request(text: local, prompt: prompt, context: context, key: key)
-                        output = try await options.edit(request)
+                        if options.provider.defaultCLIModel != nil {
+                            output = try await options.editWithCLI(text: local, prompt: prompt, context: context)
+                        } else {
+                            guard let url = options.destination else { throw URLError(.badURL) }
+                            let key = options.provider == .compatible ? try DictationWorkspace.key(for: url) : nil
+                            let request = try options.request(text: local, prompt: prompt, context: context, key: key)
+                            output = try await options.edit(request)
+                        }
                     } catch {
                         guard !Task.isCancelled else { return }
                         QuickToolHUD.show(icon: "exclamationmark.triangle",

@@ -4,6 +4,7 @@
 import SwiftUI
 
 struct DictationSettings: View {
+    @State private var showAllModels = false
     @ObservedObject private var l10n = L10n.shared
     @ObservedObject private var dictation = DictationService.shared
     @AppStorage(DefaultsKey.dictationShortcutEnabled) private var shortcutEnabled = true
@@ -89,24 +90,21 @@ struct DictationSettings: View {
             DictationEditingSettings(french: l10n.language == .fr)
 
             Section {
-                Text(strings.modelEnglishCaption)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-
-                ForEach(DictationSupport.ModelChoice.englishOnly) { choice in
+                ForEach(visibleModels) { choice in
                     modelRow(choice)
                 }
-            } header: {
-                Text(strings.modelEnglishSection)
-            }
-
-            Section {
-                Text(strings.modelMultilingualCaption)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-
-                ForEach(DictationSupport.ModelChoice.multilingual) { choice in
-                    modelRow(choice)
+                HStack {
+                    Spacer()
+                    Button {
+                        showAllModels.toggle()
+                    } label: {
+                        Label(showAllModels
+                              ? (l10n.language == .fr ? "Afficher moins" : "Show less")
+                              : (l10n.language == .fr ? "Afficher tous les modèles" : "Show all models"),
+                              systemImage: showAllModels ? "chevron.up" : "chevron.down")
+                    }
+                    .buttonStyle(.link)
+                    Spacer()
                 }
 
                 if case .loading = dictation.modelState {
@@ -120,7 +118,7 @@ struct DictationSettings: View {
                 }
                 .disabled(dictation.modelState.isBusy || dictation.downloadedVariants.isEmpty)
             } header: {
-                Text(strings.modelMultilingualSection)
+                Text(strings.modelSection)
             }
 
             Section {
@@ -139,99 +137,63 @@ struct DictationSettings: View {
         }
     }
 
-    @ViewBuilder
+    private var visibleModels: [DictationSupport.ModelChoice] {
+        let models: [DictationSupport.ModelChoice] = [
+            .base, .largeTurbo, .small, .tiny, .tinyEn, .baseEn, .smallEn, .medium, .mediumEn, .large
+        ]
+        return models.filter {
+            showAllModels || $0 == dictation.selectedVariant || dictation.isModelDownloaded($0)
+                || [.base, .largeTurbo, .small].contains($0)
+        }
+    }
+
     private func modelRow(_ choice: DictationSupport.ModelChoice) -> some View {
         let selected = dictation.selectedVariant == choice
         let downloaded = dictation.isModelDownloaded(choice)
         let downloading = dictation.activeDownloadVariant == choice
-            || (selected && dictation.modelState.isDownloading)
-        let showEnglishMismatch = selected
-            && !choice.isMultilingual
-            && DictationSupport.whisperLanguageCode(for: l10n.language) != "en"
-
-        VStack(alignment: .leading, spacing: 8) {
-            HStack(alignment: .firstTextBaseline, spacing: 10) {
-                VStack(alignment: .leading, spacing: 2) {
-                    HStack(spacing: 6) {
-                        Text(dictation.title(for: choice, strings: strings))
-                            .font(.body.weight(.semibold))
-                        Text(choice.approximateDownloadSize)
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                        if choice == .base {
-                            Text(strings.modelRecommendedBadge)
-                                .font(.caption2.weight(.semibold))
-                                .padding(.horizontal, 6)
-                                .padding(.vertical, 2)
-                                .background(Capsule().fill(Color.green.opacity(0.16)))
-                                .foregroundStyle(Color.green)
-                        }
-                        if selected {
-                            Text(strings.modelInUse)
-                                .font(.caption2.weight(.semibold))
-                                .padding(.horizontal, 6)
-                                .padding(.vertical, 2)
-                                .background(Capsule().fill(Color.accentColor.opacity(0.16)))
-                                .foregroundStyle(Color.accentColor)
-                        }
-                    }
-                    Text(dictation.detail(for: choice, strings: strings))
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                    if downloading {
-                        Label(strings.modelDownloading, systemImage: "arrow.down.circle")
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                    } else {
-                        Label(
-                            downloaded ? strings.modelDownloaded : strings.modelNotDownloaded,
-                            systemImage: downloaded ? "checkmark.circle.fill" : "arrow.down.circle"
-                        )
-                        .font(.caption)
-                        .foregroundStyle(downloaded ? Color.secondary : Color.orange)
-                    }
-
-                    if showEnglishMismatch {
-                        Text(strings.modelEnglishOnlyWarning)
-                            .font(.caption)
-                            .foregroundStyle(.orange)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                }
-
-                Spacer(minLength: 8)
-
-                VStack(alignment: .trailing, spacing: 6) {
-                    if downloading {
-                        ProgressView(value: dictation.downloadProgress)
-                            .frame(width: 96)
-                    } else if !downloaded {
-                        Button(strings.downloadModel) {
-                            modelVariant = choice.rawValue
-                            DictationService.shared.selectModel(choice, loadIfPresent: false)
-                            DictationService.shared.prepareModel(choice, download: true)
-                        }
-                        .disabled(dictation.modelState.isBusy)
-                    }
-
-                    if downloaded {
-                        Button(selected ? strings.modelInUse : strings.modelUse) {
-                            modelVariant = choice.rawValue
-                            DictationService.shared.selectModel(choice)
-                        }
-                        .disabled(selected || dictation.modelState.isBusy)
-                    }
+        let language = choice.isMultilingual ? strings.modelMultilingualBadge : strings.modelEnglishBadge
+        return HStack(spacing: 12) {
+            Image(systemName: "waveform")
+                .font(.system(size: 16, weight: .medium))
+                .frame(width: 32, height: 32)
+                .background(.background, in: RoundedRectangle(cornerRadius: 8))
+                .overlay(RoundedRectangle(cornerRadius: 8).stroke(Color.secondary.opacity(0.15)))
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 3) {
+                Text(choice.displayName).font(.body.weight(.semibold))
+                Text("OpenAI · WhisperKit · " + language)
+                    .font(.caption).foregroundStyle(.secondary)
+                if selected && !choice.isMultilingual && l10n.language != .enUS {
+                    Text(strings.modelEnglishOnlyWarning).font(.caption).foregroundStyle(.orange)
                 }
             }
+            .help(dictation.detail(for: choice, strings: strings))
+            Spacer(minLength: 4)
+            Text(choice.approximateDownloadSize).foregroundStyle(.secondary).monospacedDigit()
+            Group {
+                if downloading {
+                    ProgressView(value: dictation.downloadProgress)
+                        .accessibilityLabel(strings.modelDownloading)
+                } else if downloaded && selected {
+                    Image(systemName: "checkmark.circle.fill")
+                        .foregroundStyle(.secondary)
+                        .accessibilityLabel(strings.modelInUse)
+                        .help(strings.modelInUse)
+                } else {
+                    Button(downloaded ? strings.modelUse : strings.downloadModel) {
+                        modelVariant = choice.rawValue
+                        dictation.selectModel(choice, loadIfPresent: downloaded)
+                        if !downloaded { dictation.prepareModel(choice, download: true) }
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .buttonBorderShape(.capsule)
+                    .controlSize(.small)
+                    .disabled(dictation.modelState.isBusy)
+                }
+            }
+            .frame(width: 110, alignment: .trailing)
         }
         .padding(.vertical, 4)
         .accessibilityElement(children: .contain)
-    }
-}
-
-private extension DictationSupport.ModelState {
-    var isDownloading: Bool {
-        if case .downloading = self { return true }
-        return false
     }
 }
